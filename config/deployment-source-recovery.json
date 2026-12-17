@@ -1,0 +1,51 @@
+{
+  "accountId": "03713ca2567633c4ab85e5ab8ef47cde",
+  "reportedInventory": {
+    "workers": 47,
+    "pages": 10,
+    "dashboard": 79,
+    "unreconciled": 22,
+    "independentlyVerified": false
+  },
+  "applications": [
+    {
+      "name": "domislink-store",
+      "repository": "amaechiu-del/domislink-store",
+      "nativeGitReported": true,
+      "productionDeploymentReported": "ad_hoc",
+      "rootPackageVerified": true,
+      "webPackageVerified": false,
+      "buildOutputVerified": false,
+      "blocker": "Root workspace references apps/web and apps/pocketbase; apps/web/package.json not retrieved. Verify tree before configuring build.",
+      "deploymentAuthorized": false
+    },
+    {
+      "name": "domislink-high-school-staging",
+      "repository": "amaechiu-del/domislink-high-school",
+      "branch": "feature/education-worker-foundation",
+      "configurationVerified": true,
+      "sourceProvenanceVerified": false,
+      "workersDev": false,
+      "previewUrls": false,
+      "blocker": "Protected hostname and full readiness outstanding",
+      "deploymentAuthorized": false
+    },
+    {
+      "name": "domislink-sso-gateway",
+      "repository": "amaechiu-del/domislink-sso",
+      "rootWranglerRetrieved": false,
+      "sourceProvenanceVerified": false,
+      "blocker": "Recover deployed modules and locate canonical Wrangler configuration",
+      "deploymentAuthorized": false
+    },
+    {
+      "name": "domislink-pay",
+      "repository": "amaechiu-del/domislink-pay",
+      "rootWranglerRetrieved": false,
+      "sourceProvenanceVerified": false,
+      "blocker": "Locate canonical Wrangler configuration and verify deployed source",
+      "deploymentAuthorized": false
+    }
+  ],
+  "productionAuthorized": false
+}

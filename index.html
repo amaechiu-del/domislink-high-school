@@ -20,7 +20,7 @@
         <!-- Home View -->
         <section id="home-view" class="view">
             <div class="welcome-card">
-                <h2>Welcome, Scholar</h2><h3>Practice performance</h3><p id="exam-history"></p><button class="btn-primary" data-view="exam-view">Timed examinations</button><button class="btn-secondary" data-view="teacher-view">Teacher drafts</button><button class="btn-secondary" data-view="guardian-view">Local practice report</button>
+                <h2>Welcome, Scholar</h2><h3>Practice performance</h3><p id="exam-history"></p><button class="btn-primary" data-view="exam-view">Timed examinations</button><button class="btn-secondary" data-view="teacher-view">Teacher drafts</button><button class="btn-secondary" data-view="tutor-view">Learning tutor</button><button class="btn-secondary" data-view="guardian-view">Local practice report</button>
                 <div class="gamification-stats-card">
                     <div class="stat-item"><span class="label">XP</span><span id="xp-display">0</span></div>
                     <div class="stat-item"><span class="label">Rank</span><span id="level-display">Level 1</span></div>
@@ -85,6 +85,7 @@
 </section>
 <section id="teacher-view" class="view hidden"><h2>Teacher authoring prototype</h2><p>Local drafts only. No authenticated teacher role or publication.</p><button id="teacher-new">New draft</button><input id="teacher-index" type="hidden"><label for="teacher-json">Lesson and question JSON (array)</label><textarea id="teacher-json" rows="12"></textarea><button id="teacher-save">Validate and save drafts</button><p id="teacher-status" aria-live="polite"></p><div id="teacher-drafts"></div></section>
 <section id="guardian-view" class="view hidden"><h2>Local practice report</h2><p>This device only. Not a verified guardian account or official academic record.</p><button id="guardian-refresh">Refresh report</button><div id="guardian-report"></div></section>
+<section id="tutor-view" class="view hidden"><h2>Learning tutor</h2><p>Local lesson search prototype. AI Studio and ElevenLabs are not connected.</p><label for="tutor-question">Ask about a learning topic</label><textarea id="tutor-question" maxlength="500" rows="3"></textarea><button id="tutor-ask" class="btn-primary">Find lesson explanation</button><button id="tutor-listen" class="btn-secondary">Listen using device voice</button><p id="tutor-response" aria-live="polite"></p></section>
 <!-- Textbook View -->
         <section id="textbook-view" class="view hidden">
             <div class="textbook-header">

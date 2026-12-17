@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {verifyAccessPolicies as verify} from '../scripts/access-policy.mjs';
+const m={ownerEmail:'owner@example.com',serviceTokenId:'synthetic-id',hostname:'stage.domislink.com'};
+const policy=(decision,selector)=>({decision,include:[selector],exclude:[],require:[]});
+const e={complete:true,hostname:m.hostname,policies:[policy('allow',{email:{email:m.ownerEmail}}),policy('non_identity',{service_token:{token_id:m.serviceTokenId}})]};
+test('exact owner and service token accepted',()=>assert.equal(verify(m,e).verified,true));
+test('everyone rejected',()=>assert.equal(verify(m,{...e,policies:[...e.policies,policy('allow',{everyone:{}})]}).verified,false));
+test('bypass rejected',()=>assert.equal(verify(m,{...e,policies:[...e.policies,policy('bypass',{everyone:{}})]}).verified,false));
+test('incomplete evidence rejected',()=>assert.equal(verify(m,{...e,complete:false}).verified,false));
+test('wrong service token rejected',()=>assert.equal(verify(m,{...e,policies:[e.policies[0],policy('non_identity',{service_token:{token_id:'other'}})]}).verified,false));
+test('wrong hostname rejected',()=>assert.equal(verify(m,{...e,hostname:'other.domislink.com'}).verified,false));

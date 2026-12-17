@@ -1,0 +1,5 @@
+# Education infrastructure revision 2
+
+Source artifact commit: 394136a. Local SQLite comparison: revision 1 accepted cross-tenant progress and student links; revision 2 rejected both. Both rejected minor records without consent and accepted valid progress. Both created 14 tables.
+
+Do not apply migrations yet. Replace generic SQL predicate checks with fixed parameterized queries and verified tenant membership. Remove tenant-admin cross-tenant escape hatch. Require verified guardian relationship records, not email equality. Add score constraints, direct tenant FK for nullable course materials, and consent verification. Keep SSO fail-closed until issuer, audience, signature, expiry and membership checks are implemented. Use one existing Worker runtime, explicit staging Access hostname, disabled workers.dev and previews. Do not accept missing required bindings as ready. Production promotion requires immutable accepted deployment evidence, not tag prefix. No PocketBase. No live database provisioning authorized.

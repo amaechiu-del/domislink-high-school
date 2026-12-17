@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {unwrapCloudflare,reconcileStaging} from '../scripts/cloudflare-reconcile.mjs';
+const m={accountId:'a',zoneId:'z',worker:'w',hostname:'stage.domislink.com'};
+const s={accountId:'a',zoneId:'z',complete:true,worker:{name:'w',workers_dev:false,preview_urls:false},domains:[]};
+test('API envelope validated',()=>{assert.deepEqual(unwrapCloudflare(200,{success:true,errors:[],result:[]}),[]);for(const status of [401,403,500])assert.throws(()=>unwrapCloudflare(status,{success:true,errors:[],result:[]}));assert.throws(()=>unwrapCloudflare(200,{success:false,errors:[],result:[]}))});
+test('incomplete inventory rejected',()=>assert.throws(()=>reconcileStaging(m,{...s,complete:false})));
+test('wrong zone rejected',()=>assert.throws(()=>reconcileStaging(m,{...s,zoneId:'other'})));
+test('foreign domain owner detected',()=>assert.equal(reconcileStaging(m,{...s,domains:[{hostname:m.hostname,worker:'other'}]}).conflict,true));
+test('public previews detected',()=>assert.ok(reconcileStaging(m,{...s,worker:{...s.worker,preview_urls:true}}).drift.includes('preview_urls_enabled')));
+test('matching domain does not prove Access',()=>{const r=reconcileStaging(m,{...s,domains:[{hostname:m.hostname,worker:m.worker}]});assert.equal(r.domainAttached,true);assert.equal(r.eligible,false);assert.equal(r.accessVerified,false)});

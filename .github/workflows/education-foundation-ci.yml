@@ -16,5 +16,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/worker.test.mjs tests/estate-audit.test.mjs tests/match-estate.test.mjs tests/validate-repo-inventory.test.mjs tests/learning-content.test.mjs tests/staging-plan.test.mjs tests/deployment-graph.test.mjs tests/staging-manifest.test.mjs
+      - run: node --test tests/worker.test.mjs tests/estate-audit.test.mjs tests/match-estate.test.mjs tests/validate-repo-inventory.test.mjs tests/learning-content.test.mjs tests/staging-plan.test.mjs tests/deployment-graph.test.mjs tests/staging-manifest.test.mjs tests/credential-readiness.test.mjs
       - run: node scripts/build-assets.mjs

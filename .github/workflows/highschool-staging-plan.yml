@@ -1,0 +1,52 @@
+name: High School staging deployment plan
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/education-worker-foundation]
+    paths:
+      - '.github/workflows/highschool-staging-plan.yml'
+      - 'src/**'
+      - 'wrangler.toml'
+      - 'scripts/build-assets.mjs'
+permissions:
+  contents: read
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/feature/education-worker-foundation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.mjs
+      - run: node scripts/build-assets.mjs
+      - run: node scripts/build-evidence.mjs
+      - name: Validate exact staging configuration
+        run: |
+          python - <<'PY'
+          import tomllib
+          with open('wrangler.toml','rb') as f:
+              c=tomllib.load(f)
+          assert c['name']=='domislink-high-school-staging'
+          assert c['workers_dev'] is False and c['preview_urls'] is False
+          assert not any(k in c for k in ('route','routes','env','d1_databases'))
+          assert c['assets']['directory']=='./dist'
+          assert c['kv_namespaces']==[{'binding':'CACHE','id':'f4456d28b86643a9b43b3bd6a3e0e281'}]
+          PY
+      - name: Wrangler dry run (no deployment credentials)
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes wrangler@4.50.0 deploy --dry-run --config wrangler.toml --outdir .wrangler-plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highschool-staging-plan-${{ github.sha }}
+          path: |
+            .wrangler-plan/
+            build-evidence.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7

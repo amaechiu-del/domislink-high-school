@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {publicExposure as check} from '../scripts/public-exposure.mjs';
+const now=Date.parse('2026-12-17T00:00:00Z');
+const o={hostname:'sso.domislink.com',path:'/oauth/authorize',method:'GET',public:true};
+const r={hostname:o.hostname,path:o.path,method:o.method,approved:true,approvalRef:'synthetic-test',expiresAt:'2027-01-01T00:00:00Z'};
+test('exact approved route',()=>assert.equal(check([r],o,now),'approved_public'));
+test('empty registry does not approve exposure',()=>assert.equal(check([],o,now),'unapproved_public'));
+test('other path or method not approved',()=>{for(const p of [{path:'/admin'},{method:'POST'}])assert.equal(check([r],{...o,...p},now),'unapproved_public')});
+test('expired and duplicate approvals rejected',()=>{assert.equal(check([{...r,expiresAt:'2026-01-01'}],o,now),'unapproved_public');assert.equal(check([r,r],o,now),'unapproved_public')});
+test('unknown exposure is not private',()=>assert.equal(check([r],{...o,public:undefined},now),'unverified'));
+test('encoded paths rejected',()=>assert.equal(check([r],{...o,path:'/oauth/%61uthorize'},now),'unverified'));

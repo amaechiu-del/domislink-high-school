@@ -1,0 +1,64 @@
+name: High School staging version upload
+on:
+  workflow_dispatch:
+    inputs:
+      tested_sha:
+        description: Exact reviewed construction commit
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: highschool-staging-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/feature/education-worker-foundation'
+    environment: highschool-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify selected source
+        env:
+          TESTED_SHA: ${{ inputs.tested_sha }}
+        run: |
+          test "$TESTED_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.mjs
+      - run: node scripts/build-assets.mjs
+      - run: node scripts/build-evidence.mjs
+      - name: Verify staging target
+        run: |
+          python - <<'PY'
+          import tomllib
+          with open('wrangler.toml','rb') as f:
+              c=tomllib.load(f)
+          assert c['name']=='domislink-high-school-staging'
+          assert c['workers_dev'] is False and c['preview_urls'] is False
+          assert not any(k in c for k in ('route','routes','env','d1_databases'))
+          assert c['assets']['directory']=='./dist'
+          assert c['kv_namespaces']==[{'binding':'CACHE','id':'f4456d28b86643a9b43b3bd6a3e0e281'}]
+          PY
+      - name: Install pinned Wrangler
+        run: npm install --prefix "$RUNNER_TEMP/wrangler" --no-save --ignore-scripts wrangler@4.50.0
+      - name: Upload inactive staging version only
+        if: vars.STAGING_UPLOAD_APPROVED == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_STAGING_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          test "$CLOUDFLARE_ACCOUNT_ID" = '03713ca2567633c4ab85e5ab8ef47cde'
+          test -n "$CLOUDFLARE_API_TOKEN"
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" versions upload --config wrangler.toml --tag "$GITHUB_SHA" --message "GitHub $GITHUB_SHA"
+      - name: Require explicit upload enablement
+        if: vars.STAGING_UPLOAD_APPROVED != 'true'
+        run: |
+          echo 'Staging upload is not enabled'
+          exit 1

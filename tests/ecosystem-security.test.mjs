@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {ecosystemSecurity as assess} from '../scripts/ecosystem-security.mjs';
+const entry=(id,dependencies=[])=>({id,dependencies,hostname:null,mode:'PRIVATE_SERVICE_BINDING',approved:true,approvalRef:'fixture'});
+const evidence=id=>({id,hostname:null,bindingId:id,complete:true,publicReachable:false,bypassDisabled:true,bindingVerified:true});
+const registry={complete:true,entries:[entry('consumer',['identity']),entry('identity')]};
+test('dependencies evaluated first',()=>{const r=assess(registry,[evidence('consumer'),evidence('identity')]);assert.equal(r.accepted,true);assert.equal(r.applications[0].id,'identity');assert.equal(r.productionAuthorized,false);});
+test('missing dependency evidence blocks consumer',()=>{const r=assess(registry,[evidence('consumer')]);assert.equal(r.accepted,false);assert.equal(r.applications[1].status,'dependency_blocked');});
+test('unknown dependency and cycle rejected',()=>{assert.throws(()=>assess({complete:true,entries:[entry('a',['b'])]},[]));assert.throws(()=>assess({complete:true,entries:[entry('a',['a'])]},[]));});
+test('incomplete inventory never accepted',()=>assert.equal(assess({...registry,complete:false},[evidence('consumer'),evidence('identity')]).accepted,false));

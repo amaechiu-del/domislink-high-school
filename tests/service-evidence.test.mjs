@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {serviceHealth,rollbackStatus} from '../scripts/service-evidence.mjs';
+const h={inventoryVerified:true,exists:true,probeVerified:true,reachable:true,healthStatus:200,readyStatus:200,scope:'full',bindingsVerified:true};
+const r={worker:'stage',version:'7062b5d6-d42e-4bfd-a51a-4ccbb34ecf1e'};
+const v={...r,inventoryVerified:true,observedWorker:r.worker,observedVersion:r.version,versionExists:true};
+test('existence alone is not health',()=>assert.equal(serviceHealth({...h,probeVerified:false}),'deployed'));
+test('bootstrap is not ready',()=>assert.equal(serviceHealth({...h,scope:'bootstrap'}),'healthy_not_ready'));
+test('full verified readiness',()=>assert.equal(serviceHealth(h),'ready'));
+test('failed health or connectivity',()=>{assert.equal(serviceHealth({...h,healthStatus:503}),'degraded');assert.equal(serviceHealth({...h,reachable:false}),'unreachable')});
+test('rollback recorded versus verified',()=>{assert.equal(rollbackStatus(r),'recorded');assert.equal(rollbackStatus(v),'verified')});
+test('rollback test must match staging worker and version',()=>{const t={...v,testVerified:true,testedWorker:r.worker,testedVersion:r.version,testEnvironment:'staging',restorePassed:true};assert.equal(rollbackStatus(t),'tested');assert.equal(rollbackStatus({...t,testedWorker:'other'}),'verified');assert.equal(rollbackStatus({...t,testEnvironment:'production'}),'verified')});

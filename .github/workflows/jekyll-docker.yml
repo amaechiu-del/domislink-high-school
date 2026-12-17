@@ -1,1 +1,10 @@
-
+name: Legacy workflow retirement marker
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  notice:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Legacy empty workflow retired; use Education foundation CI.'

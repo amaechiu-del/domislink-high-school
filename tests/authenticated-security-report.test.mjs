@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {sealEvidence} from '../scripts/security-evidence-integrity.mjs';
+import {authenticatedReport as report} from '../scripts/authenticated-security-report.mjs';
+const key=Buffer.alloc(32,1),now=Date.parse('2026-12-17T00:00:00Z'),target='staging',registry={complete:true,entries:[{id:'internal',hostname:null,mode:'PRIVATE_SERVICE_BINDING',approved:true,approvalRef:'fixture',dependencies:[]}]};
+const payload=JSON.stringify({target,checkedAt:new Date(now).toISOString(),evidence:[{id:'internal',hostname:null,bindingId:'internal',complete:true,publicReachable:false,bypassDisabled:true,bindingVerified:true}]});
+const envelope={payload,signature:sealEvidence(payload,key)};
+test('authenticated evidence passes offline assessment only',()=>{const r=report(registry,envelope,[],key,target,now);assert.equal(r.accepted,true);assert.equal(r.productionAuthorized,false);});
+test('tampered stale and wrong target evidence rejected',()=>{assert.equal(report(registry,{...envelope,payload:payload+' '},[],key,target,now).accepted,false);assert.equal(report(registry,envelope,[],key,target,now+3600001).accepted,false);assert.equal(report(registry,envelope,[],key,'other',now).accepted,false);});
+test('incomplete registry remains blocked',()=>assert.equal(report({...registry,complete:false},envelope,[],key,target,now).accepted,false));

@@ -2,6 +2,8 @@ name: Education foundation CI
 on:
   push:
     branches: [feature/education-worker-foundation]
+  workflow_call:
+  workflow_dispatch:
   pull_request:
     branches: [main]
 permissions:
@@ -9,6 +11,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,5 +19,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/worker.test.mjs tests/estate-audit.test.mjs tests/match-estate.test.mjs tests/validate-repo-inventory.test.mjs tests/learning-content.test.mjs tests/staging-plan.test.mjs tests/deployment-graph.test.mjs tests/staging-manifest.test.mjs tests/credential-readiness.test.mjs tests/cloudflare-reconcile.test.mjs tests/staging-acceptance.test.mjs tests/provisioning-steps.test.mjs tests/application-candidates.test.mjs tests/access-policy.test.mjs tests/public-exposure.test.mjs tests/resource-limits.test.mjs tests/service-evidence.test.mjs
+      - run: node --test tests/*.test.mjs
       - run: node scripts/build-assets.mjs

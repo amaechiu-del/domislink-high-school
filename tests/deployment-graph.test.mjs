@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {orderServices,credentialStatus} from '../scripts/deployment-graph.mjs';
+const s=(id,...dependencies)=>({id,dependencies});
+test('dependencies precede consumers',()=>assert.deepEqual(orderServices([s('app','sso'),s('sso')]),['sso','app']));
+test('shared dependency emitted once',()=>assert.deepEqual(orderServices([s('a','c'),s('b','c'),s('c')]),['c','a','b']));
+test('cycle rejected',()=>assert.throws(()=>orderServices([s('a','b'),s('b','a')])));
+test('missing dependency rejected',()=>assert.throws(()=>orderServices([s('a','b')])));
+test('duplicate rejected',()=>assert.throws(()=>orderServices([s('a'),s('a')])));
+const now=Date.parse('2026-12-17T00:00:00Z');
+test('expired credential',()=>assert.equal(credentialStatus('2026-12-16T00:00:00Z',now),'expired'));
+test('expiry warning',()=>assert.equal(credentialStatus('2026-12-20T00:00:00Z',now),'expiring'));
+test('valid credential',()=>assert.equal(credentialStatus('2027-02-01T00:00:00Z',now),'valid'));
+test('invalid date rejected',()=>assert.equal(credentialStatus('2027-02-30T00:00:00Z',now),'unknown'));
+test('missing expiry unknown',()=>assert.equal(credentialStatus(null,now),'unknown'));

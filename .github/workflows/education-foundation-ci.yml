@@ -21,3 +21,12 @@ jobs:
           node-version: '22'
       - run: node --test tests/*.test.mjs
       - run: node scripts/build-assets.mjs
+      - run: node scripts/build-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: education-assets-${{ github.sha }}
+          path: |
+            dist/
+            build-evidence.json
+          if-no-files-found: error
+          retention-days: 7

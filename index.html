@@ -20,7 +20,7 @@
         <!-- Home View -->
         <section id="home-view" class="view">
             <div class="welcome-card">
-                <h2>Welcome, Scholar</h2>
+                <h2>Welcome, Scholar</h2><h3>Practice performance</h3><p id="exam-history"></p><button class="btn-primary" data-view="exam-view">Timed examinations</button>
                 <div class="gamification-stats-card">
                     <div class="stat-item"><span class="label">XP</span><span id="xp-display">0</span></div>
                     <div class="stat-item"><span class="label">Rank</span><span id="level-display">Level 1</span></div>
@@ -76,7 +76,14 @@
     <div id="quiz-container" class="hidden" style="margin-top:16px;"></div>
 </section>
 
-        <!-- Textbook View -->
+        <section id="exam-view" class="view hidden">
+<h2>Timed practice examination</h2><p>Original practice questions, not official examination material. Keep this page open during your attempt.</p>
+<label for="exam-subject">Subject</label><select id="exam-subject"><option value="all">All subjects</option><option value="math">Mathematics</option><option value="english">English</option><option value="science">Basic Science</option></select>
+<label for="exam-minutes">Minutes</label><select id="exam-minutes"><option>1</option><option selected>5</option><option>10</option><option>15</option></select>
+<label for="exam-pass">Practice pass mark (%)</label><select id="exam-pass"><option>50</option><option>60</option><option>70</option><option>80</option></select>
+<button id="exam-start" class="btn-primary">Start examination</button><p id="exam-clock" role="timer"></p><div id="exam-questions"></div><button id="exam-submit" disabled class="btn-secondary">Submit examination</button><p id="exam-result" aria-live="polite"></p>
+</section>
+<!-- Textbook View -->
         <section id="textbook-view" class="view hidden">
             <div class="textbook-header">
                 <h2 id="textbook-title">📖 Textbook</h2>

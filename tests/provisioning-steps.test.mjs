@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {provisioningSteps} from '../scripts/provisioning-steps.mjs';
+const m={worker:'domislink-high-school-staging',hostname:'highschool-staging.domislink.com',environment:'staging',workers_dev:false,preview_urls:false,provisionD1:false,accountId:'a'.repeat(32),zoneId:'b'.repeat(32)};
+const o={accountId:m.accountId,zoneId:m.zoneId,conflict:false,workerExists:true,domainAttached:false,accessVerified:false,workersDevDisabled:false,previewsDisabled:false,sourceSha:'c'.repeat(40),testedSha:'c'.repeat(40)};
+test('bypass closure and Access precede attachment',()=>assert.deepEqual(provisioningSteps(m,o).actions,['disable-workers-dev','disable-previews','configure-and-verify-access','attach-approved-domain','deploy-reviewed-source','run-authenticated-acceptance']));
+test('converged state only requires acceptance',()=>assert.deepEqual(provisioningSteps(m,{...o,domainAttached:true,accessVerified:true,workersDevDisabled:true,previewsDisabled:true,deployedSha:o.sourceSha}).actions,['run-authenticated-acceptance']));
+test('untested source rejected',()=>assert.throws(()=>provisioningSteps(m,{...o,testedSha:null})));
+test('existing bypass rejected',()=>assert.throws(()=>provisioningSteps(m,{...o,domainAttached:true,accessVerified:true})));
+test('dry run never authorizes mutations',()=>assert.equal(provisioningSteps(m,o).mutationsAuthorized,false));

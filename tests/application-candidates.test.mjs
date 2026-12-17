@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {validateCandidates} from '../scripts/validate-application-candidates.mjs';
+const r=JSON.parse(readFileSync(new URL('../inventory/application-candidates.json',import.meta.url)));
+test('imported candidate inventory validates',()=>assert.equal(validateCandidates(r).candidates,33));
+test('duplicate application rejected',()=>assert.throws(()=>validateCandidates({...r,entries:[...r.entries,r.entries[0]]})));
+test('automatic promotion rejected',()=>assert.throws(()=>validateCandidates({...r,entries:[{...r.entries[0],deploymentEligible:true}]})));
+test('external hostname rejected',()=>assert.throws(()=>validateCandidates({...r,entries:[{...r.entries[0],domains:['example.com']}]})));
+test('duplicate hostname rejected',()=>assert.throws(()=>validateCandidates({...r,entries:[r.entries[0],{...r.entries[1],domains:r.entries[0].domains}]})));

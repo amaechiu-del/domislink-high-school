@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {assessLimits} from '../scripts/resource-limits.mjs';
+const now=Date.parse('2026-12-17T00:00:00Z');
+const r={name:'d1',status:'verified',limit:10,source:'https://example.com/synthetic',verifiedAt:'2026-12-16T00:00:00Z'};
+const check=(count,patch={})=>assessLimits({resources:[{...r,...patch}]},{d1:count},now).results[0].status;
+test('usage bands',()=>{assert.equal(check(7),'within_limit');assert.equal(check(8),'near_limit');assert.equal(check(10),'at_limit');assert.equal(check(12),'over_limit')});
+test('unknown or malformed counts',()=>{for(const n of [undefined,-1,1.5,'2'])assert.equal(check(n),'unverified')});
+test('stale and unverified limits',()=>{assert.equal(check(2,{verifiedAt:'2026-10-01'}),'unverified');assert.equal(check(2,{status:'estimated'}),'unverified')});
+test('duplicate resource rejected',()=>assert.throws(()=>assessLimits({resources:[r,r]},{d1:1},now)));
+test('never authorizes provisioning or spend',()=>{const a=assessLimits({resources:[r]},{d1:1},now);assert.equal(a.paidResourcesAuthorized,false);assert.equal(a.provisioningAuthorized,false)});

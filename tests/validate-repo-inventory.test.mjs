@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateInventory} from '../scripts/validate-repo-inventory.mjs';
+const a={owner:'amaechiu-del',owner_id:240269760,name:'one',id:'1',default_branch:'main'};
+const b={owner:'domislinkint',owner_id:262235662,name:'two',id:'2',default_branch:'main'};
+test('complete snapshot accepted',()=>assert.equal(validateInventory([a,b],[a,b]).accepted,true));
+test('partial account snapshot blocked',()=>assert.deepEqual(validateInventory([a,b],[a]).missingOwners,['domislinkint']));
+test('missing repository blocked',()=>assert.equal(validateInventory([a,b],[{...a,id:'3'},b]).accepted,false));
+test('duplicate ID blocked',()=>assert.throws(()=>validateInventory([a],[a,a])));
+test('new repository accepted',()=>assert.equal(validateInventory([a,b],[a,b,{...a,id:'3'}]).accepted,true));

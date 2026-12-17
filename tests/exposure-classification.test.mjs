@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {assessExposure} from '../scripts/exposure-classification.mjs';
+const hostname='example.domislink.com', route={hostname,path:'/',method:'GET',public:true}, approvals=[{...route,approved:true,approvalRef:'test',expiresAt:'2099-01-01'}];
+const record=mode=>({hostname,mode,approved:true,approvalRef:'test'});
+const evidence={hostname,complete:true,routes:[route]};
+test('unapproved proposal never passes',()=>assert.equal(assessExposure({...record('PUBLIC_APPROVED'),approved:false},evidence,approvals).status,'review_required'));
+test('public SSO requires tenant isolation',()=>{const e={...evidence,ssoVerified:true,authorizationVerified:true};assert.equal(assessExposure(record('PUBLIC_WITH_SSO'),e,approvals).status,'review_required');assert.equal(assessExposure(record('PUBLIC_WITH_SSO'),{...e,tenantIsolationVerified:true},approvals).status,'verified');});
+test('signed webhook requires replay protection',()=>assert.equal(assessExposure(record('PUBLIC_SIGNED_WEBHOOK'),{...evidence,signatureVerified:true},approvals).status,'review_required'));
+test('private Access requires bypass and unauthenticated checks',()=>assert.equal(assessExposure(record('PRIVATE_ACCESS'),{...evidence,accessVerified:true,bypassDisabled:true,unauthenticatedBlocked:true}).status,'verified'));
+test('empty routes cannot pass',()=>assert.equal(assessExposure(record('PUBLIC_APPROVED'),{...evidence,routes:[]},approvals).status,'review_required'));
+test('private binding cannot be publicly reachable',()=>assert.equal(assessExposure(record('PRIVATE_SERVICE_BINDING'),{...evidence,publicReachable:true,bypassDisabled:true,bindingVerified:true}).status,'review_required'));

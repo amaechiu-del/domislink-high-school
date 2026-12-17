@@ -1,3 +1,4 @@
+import {tenantApi} from './tenant-api.mjs';
 function json(body,status=200,head=false){return new Response(head?null:JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'}});}
 export default {
  async fetch(request,env){
@@ -12,7 +13,9 @@ export default {
  const failures=Object.keys(checks).filter(k=>!checks[k]);
  return json({status:failures.length?'not_ready':'ready',checks,failures},failures.length?503:200,head);
  }
- if(path==='/api'||path.startsWith('/api/'))return new Response('Not found',{status:404});
+ if(path==='/api'||path.startsWith('/api/')){
+ try{return await tenantApi(request,env) ?? new Response('Not found',{status:404});}catch{return json({error:'unavailable'},503);}
+ }
  if(!env.ASSETS)return json({error:'assets_unbound'},503);
  return env.ASSETS.fetch(request);
  }

@@ -1,0 +1,326 @@
+{
+  "source": "Cloudflare artifact audit d96b58c; staging manifest 3158cc0",
+  "complete": false,
+  "excludedGroups": [
+    "grouped staging apps",
+    "placeholder Workers",
+    "template Workers"
+  ],
+  "entries": [
+    {
+      "name": "Church",
+      "id": "domislink-church",
+      "type": "worker",
+      "domains": [
+        "church.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "SSO Gateway",
+      "id": "domislink-sso-gateway",
+      "type": "worker",
+      "domains": [
+        "sso.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "SSO Registry staging",
+      "id": "domislink-sso-registry-staging",
+      "type": "worker",
+      "domains": [
+        "sso-staging.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "Pay",
+      "id": "domislink-pay",
+      "type": "worker",
+      "domains": [
+        "pay.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "SellNow",
+      "id": "domislink-sellnow",
+      "type": "worker",
+      "domains": [
+        "sell.domislink.com",
+        "sellnow.domislink.com",
+        "onelink.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "AI Studio",
+      "id": "domislink-ai-studio",
+      "type": "worker",
+      "domains": [
+        "studio.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "WhatsApp Agent",
+      "id": "domislink-whatsapp-agent",
+      "type": "worker",
+      "domains": [],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "Services Registry",
+      "id": "domislink-apps",
+      "type": "worker",
+      "domains": [
+        "apps.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "Admin",
+      "id": "domislink-admin",
+      "type": "worker",
+      "domains": [],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "Property",
+      "id": "domislink-property",
+      "type": "worker",
+      "domains": [
+        "property.domislink.com",
+        "properties.domislink.com",
+        "realestate.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "High School",
+      "id": "domislink-high-school",
+      "type": "worker",
+      "domains": [
+        "highschool.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "Flight Simulator",
+      "id": "domislink-flightsim",
+      "type": "worker",
+      "domains": [
+        "flightsim.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "Learn",
+      "id": "domislink-learn",
+      "type": "worker",
+      "domains": [
+        "learn.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "Lessons",
+      "id": "domislink-lessons",
+      "type": "worker",
+      "domains": [
+        "lessons.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "TeachMaster",
+      "id": "domislink-teachmaster",
+      "type": "worker",
+      "domains": [
+        "teachmaster.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "WAEC Hub",
+      "id": "waec-hub",
+      "type": "worker",
+      "domains": [
+        "waechub.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "Flights",
+      "id": "domislink-flights",
+      "type": "worker",
+      "domains": [],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "CMS",
+      "id": "domislink-cms",
+      "type": "worker",
+      "domains": [],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "AI Business API",
+      "id": "domislink-ai-business-api",
+      "type": "worker",
+      "domains": [],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "Church API",
+      "id": "domislink-church-api",
+      "type": "worker",
+      "domains": [],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "Orphan",
+      "id": "domis-infinite-platform",
+      "type": "worker",
+      "domains": [],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "domislink-store",
+      "id": "domislink-store",
+      "type": "pages",
+      "domains": [
+        "webstore.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "summmit-last",
+      "id": "summmit-last",
+      "type": "pages",
+      "domains": [
+        "summit.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "summit2026",
+      "id": "summit2026",
+      "type": "pages",
+      "domains": [],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "avsafety",
+      "id": "avsafety",
+      "type": "pages",
+      "domains": [],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "ai-business",
+      "id": "ai-business",
+      "type": "pages",
+      "domains": [
+        "ai-biz.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "domislink-headquarters-v2",
+      "id": "domislink-headquarters-v2",
+      "type": "pages",
+      "domains": [
+        "www.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "domislink-meet",
+      "id": "domislink-meet",
+      "type": "pages",
+      "domains": [
+        "meet.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "cities",
+      "id": "cities",
+      "type": "pages",
+      "domains": [
+        "cities.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "myblock",
+      "id": "myblock",
+      "type": "pages",
+      "domains": [
+        "myblock.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "mycity",
+      "id": "mycity",
+      "type": "pages",
+      "domains": [],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "High School staging",
+      "id": "domislink-high-school-staging",
+      "type": "worker",
+      "domains": [
+        "highschool-staging.domislink.com"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    },
+    {
+      "name": "Apex Bridge",
+      "id": "domislink-apex-bridge",
+      "type": "worker",
+      "domains": [],
+      "routes": [
+        "domislink.com/*"
+      ],
+      "status": "reported_unverified",
+      "deploymentEligible": false
+    }
+  ]
+}

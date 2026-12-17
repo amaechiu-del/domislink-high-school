@@ -9,7 +9,8 @@ export function audit(workers,repositories){
  const candidates=[w.name,aliases[w.name]].filter(n=>n&&names.has(n.toLowerCase()));
  const findings=[];
  for(const b of Array.isArray(w.bindings)?w.bindings:[]){
- if(typeof b==='object'&&b!==null&&b.type==='plain_text'&&/secret|token|password|admin_key|api_key/i.test(b.name||''))findings.push('plaintext_sensitive_binding');
+ const [type,name]=typeof b==='string'?b.split(':',2):[b?.type,b?.name];
+ if(type==='plain_text'&&/secret|token|password|admin_key|api_key/i.test(name||''))findings.push('plaintext_sensitive_binding');
  if(/pocketbase/i.test(typeof b==='string'?b:String(b?.name||'')))findings.push('pocketbase_dependency');
  }
  if(w.workers_dev===true||w.preview_urls===true)findings.push('public_endpoint_review');

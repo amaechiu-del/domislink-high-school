@@ -1,0 +1,40 @@
+{
+  "plan": "Workers Free (reported; verify account)",
+  "resources": [
+    {
+      "name": "workers",
+      "status": "unverified",
+      "limit": null,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "name": "pages",
+      "status": "unverified",
+      "limit": null,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "name": "d1",
+      "status": "unverified",
+      "limit": null,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "name": "kv",
+      "status": "unverified",
+      "limit": null,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "name": "r2",
+      "status": "unverified",
+      "limit": null,
+      "source": null,
+      "verifiedAt": null
+    }
+  ]
+}

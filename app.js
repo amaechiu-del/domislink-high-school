@@ -4,6 +4,10 @@ const on=(id,fn)=>$(id)?.addEventListener('click',fn);
 const show=id=>document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==id));
 let catalog={},topics=[],subject='',active=null;
 const lessons={
+ 'Prime Factors':{body:'Prime factors are prime numbers whose product equals the original number. For example, 12 = 2 × 2 × 3.',question:'Which is the prime factorization of 18?',options:['2 × 9','2 × 3 × 3','3 × 6'],answer:1,explanation:'2 and 3 are prime; their product is 18.'},
+ 'Integers':{body:'Integers include negative whole numbers, zero and positive whole numbers. Adding a negative number moves left on a number line.',question:'What is −4 + 7?',options:['−11','−3','3'],answer:2,explanation:'Move seven places right from −4 to reach 3.'},
+ 'Simple Linear Equations':{body:'An equation remains balanced when the same operation is applied to both sides.',question:'Solve x + 5 = 12.',options:['7','17','5'],answer:0,explanation:'Subtract 5 from both sides.'},
+ 'Ratio and Proportion':{body:'A ratio compares quantities. Divide both terms by the same nonzero factor to simplify it.',question:'Simplify 12:18.',options:['3:2','2:3','6:3'],answer:1,explanation:'Divide both terms by 6.'},
  'Number Bases':{body:'A number base determines place values. In base two, 101 equals 4 + 0 + 1 = 5 in base ten.',question:'What is binary 110 in decimal?',options:['4','6','8'],answer:1,explanation:'4 + 2 + 0 = 6.'},
  'Fractions':{body:'A fraction represents parts of a whole. To add fractions with equal denominators, add the numerators and retain the denominator.',question:'What is 1/5 + 2/5?',options:['3/10','2/5','3/5'],answer:2,explanation:'The denominator stays 5; 1 + 2 = 3.'},
  'Percentages':{body:'A percentage is a fraction out of 100. Multiply a quantity by the percentage divided by 100.',question:'What is 20% of 150?',options:['30','20','75'],answer:0,explanation:'150 × 20 / 100 = 30.'}

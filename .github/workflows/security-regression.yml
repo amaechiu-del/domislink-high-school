@@ -1,0 +1,31 @@
+name: Security regression review
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/education-worker-foundation]
+    paths:
+      - 'scripts/**'
+      - 'src/**'
+      - 'tests/**'
+      - '.github/workflows/security-regression.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test --test-reporter=tap tests/*.test.mjs > security-regression.tap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-regression-${{ github.sha }}
+          path: security-regression.tap
+          retention-days: 7
+          if-no-files-found: warn

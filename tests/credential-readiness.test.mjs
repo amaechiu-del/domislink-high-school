@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {assessCredentials} from '../scripts/credential-readiness.mjs';
+const now=Date.parse('2026-12-17T00:00:00Z');
+const records=['CF_STAGING_TOKEN','ACCESS_CLIENT_ID','ACCESS_CLIENT_SECRET'].map(name=>({name,environment:'staging',verified:true,expiresAt:'2027-03-01T00:00:00Z'}));
+test('verified staging metadata eligible',()=>assert.equal(assessCredentials(records,now).eligible,true));
+test('missing credential blocks',()=>assert.equal(assessCredentials(records.slice(1),now).eligible,false));
+test('expired or near expiry blocks',()=>{for(const expiresAt of ['2026-12-16T00:00:00Z','2026-12-20T00:00:00Z'])assert.equal(assessCredentials(records.map(r=>({...r,expiresAt})),now).eligible,false)});
+test('production and unverified metadata block',()=>{for(const patch of [{environment:'production'},{verified:'true'}])assert.equal(assessCredentials(records.map(r=>({...r,...patch})),now).eligible,false)});
+test('secret values and duplicates rejected',()=>{assert.throws(()=>assessCredentials([{...records[0],value:'synthetic'}],now));assert.throws(()=>assessCredentials([...records,records[0]],now))});

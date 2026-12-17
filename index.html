@@ -9,7 +9,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="description" content="DomisLink High School – The Digital Empire's premier learning platform for JSS1 to SSS3.">
     <meta name="theme-color" content="#D4AF37">
-    <link rel="icon" href="favicon.ico">
+    <link rel="icon" href="icons/school.svg">
 </head>
 <body>
     <header class="app-header">
@@ -142,16 +142,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script src="https://js.paystack.co/v1/inline.js"></script>
+    
     <script src="app.js"></script>
 </body>
 </html>
-'@ -Encoding utf8
-
-Write-Host "✅ index.html fixed and saved" -ForegroundColor Green
-
-git add index.html
-git commit -m "Fix index.html: clean views, no duplicate scripts"
-git push origin main
-
-Write-Host "✅ Pushed to GitHub" -ForegroundColor Green

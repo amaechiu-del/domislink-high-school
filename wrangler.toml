@@ -7,3 +7,7 @@ preview_urls = false
 directory = "./dist"
 binding = "ASSETS"
 run_worker_first = true
+[[kv_namespaces]]
+binding = "CACHE"
+id = "f4456d28b86643a9b43b3bd6a3e0e281"
+# D1 provisioning held. No routes or production configuration.

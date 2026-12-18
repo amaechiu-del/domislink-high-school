@@ -146,12 +146,3 @@
     <script src="app.js"></script>
 </body>
 </html>
-'@ -Encoding utf8
-
-Write-Host "✅ index.html fixed and saved" -ForegroundColor Green
-
-git add index.html
-git commit -m "Fix index.html: clean views, no duplicate scripts"
-git push origin main
-
-Write-Host "✅ Pushed to GitHub" -ForegroundColor Green

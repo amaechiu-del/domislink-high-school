@@ -13,7 +13,9 @@
 11. Document rollback and continue independent work when dependencies are blocked.
 
 ## Shared educational engine
-Reuse versioned curriculum, lesson, question, examination, tutoring and PWA contracts across High School, Aviation Academy, WAEC Hub, StudyDeck and related apps. Inspect existing implementations before extracting shared modules. Original practice content must be distinguished from official material. AI-generated content requires qualified review before publication. Enforce verified tenant membership and guardian relationships server-side. Local records are practice-only.
+Reuse versioned curriculum, lesson, question, examination, tutoring and PWA contracts across High School, Aviation Academy, WAEC Hub, StudyDeck and related apps. Inspect existing implementations before extracting shared modules. Original practice content must be distinguished from official material. Automatic original draft generation is the standard. Instructor review is optional by default; single and independent review are selectable. Official source verification and separate production approval remain mandatory. Do not treat generation or review as publication. Enforce verified tenant membership and guardian relationships server-side. Local records are practice-only.
 
 ## Deployment
 Use the existing domislink-high-school-staging Worker; do not create a duplicate. Bootstrap deployment is not application acceptance. Academic D1 provisioning remains held. Do not weaken readiness to hide missing dependencies. Production routing and DNS changes require explicit authorization. No paid provider calls without approval.
+
+DEIS policy snapshot: `config/deis-generation-policy.json`, pinned to Central Registry commit `11b58564f46d6537e04088a6c057420d75aab295`. Use `node scripts/deis-draft-plan.mjs` for a zero-spend plan from the existing syllabus. Existing provider scripts are legacy; do not execute them without provider/cost and release authorization.

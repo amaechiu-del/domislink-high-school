@@ -21,5 +21,5 @@ Use the existing domislink-high-school-staging Worker; do not create a duplicate
 DEIS policy snapshot: `config/deis-generation-policy.json`, pinned to Central Registry commit `11b58564f46d6537e04088a6c057420d75aab295`. Use `node scripts/deis-draft-plan.mjs` for a zero-spend plan from the existing syllabus. Existing provider scripts are legacy; do not execute them without provider/cost and release authorization.
 
 ## DUIS direct deployment (2026-12-20)
-https://github.com/amaechiu-del/domislink-services-registry/blob/0bbe9f8b32022272611ab7b11c0e7610a575b717/docs/DUIS_DIRECT_CLOUDFLARE_DELIVERY.md
+https://github.com/amaechiu-del/domislink-services-registry/blob/2aaa5e730b37b27e145f0798dee27d20d0f72f0f/docs/DUIS_DIRECT_CLOUDFLARE_DELIVERY.md
 GitHub Actions delivers reviewed candidates directly to Cloudflare; routine ZIP handoffs are retired. Reuse the existing High School staging upload/plan workflows (TOML adapter). Require reviewed SHA, STAGING_UPLOAD_APPROVED, STAGING_CONFIG_SHA256, scoped environment credentials, existing CACHE and disabled preview evidence. D1 remains held; no traffic activation until authorized.

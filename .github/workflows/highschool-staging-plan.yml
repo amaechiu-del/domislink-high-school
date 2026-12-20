@@ -7,7 +7,10 @@ on:
       - '.github/workflows/highschool-staging-plan.yml'
       - 'src/**'
       - 'wrangler.toml'
-      - 'scripts/build-assets.mjs'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'config/manifests/highschool-staging.json'
+      - 'docs/security-live-acceptance.md'
 permissions:
   contents: read
 jobs:

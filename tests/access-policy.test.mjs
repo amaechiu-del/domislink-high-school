@@ -10,3 +10,5 @@ test('bypass rejected',()=>assert.equal(verify(m,{...e,policies:[...e.policies,p
 test('incomplete evidence rejected',()=>assert.equal(verify(m,{...e,complete:false}).verified,false));
 test('wrong service token rejected',()=>assert.equal(verify(m,{...e,policies:[e.policies[0],policy('non_identity',{service_token:{token_id:'other'}})]}).verified,false));
 test('wrong hostname rejected',()=>assert.equal(verify(m,{...e,hostname:'other.domislink.com'}).verified,false));
+test('duplicates rejected',()=>assert.equal(verify(m,{...e,policies:[...e.policies,e.policies[0]]}).verified,false));
+test('nested selector extras rejected',()=>assert.equal(verify(m,{...e,policies:[policy('allow',{email:{email:m.ownerEmail,unexpected:'extra'}}),e.policies[1]]}).verified,false));

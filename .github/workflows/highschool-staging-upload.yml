@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    if: github.ref == 'refs/heads/feature/education-worker-foundation'
+    if: github.ref == 'refs/heads/feature/education-worker-foundation' || github.ref == 'refs/heads/review/deis-draft-policy'
     environment: highschool-staging
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -53,9 +53,29 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_STAGING_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
+          STAGING_CONFIG_SHA256: ${{ vars.STAGING_CONFIG_SHA256 }}
         run: |
           test "$CLOUDFLARE_ACCOUNT_ID" = '03713ca2567633c4ab85e5ab8ef47cde'
           test -n "$CLOUDFLARE_API_TOKEN"
+          python3 - <<'PY'
+          import hashlib,json,os,urllib.request
+          from pathlib import Path
+          def require(ok,msg):
+              if not ok: raise SystemExit(msg)
+          require(hashlib.sha256(Path('wrangler.toml').read_bytes()).hexdigest()==os.environ.get('STAGING_CONFIG_SHA256'), 'Exact staging config approval missing')
+          base='https://api.cloudflare.com/client/v4/accounts/'+os.environ['CLOUDFLARE_ACCOUNT_ID']+'/workers/scripts/domislink-high-school-staging'
+          def read(suffix):
+              req=urllib.request.Request(base+suffix,headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN']})
+              with urllib.request.urlopen(req,timeout=20) as response: body=json.load(response)
+              require(body.get('success') is True and isinstance(body.get('result'),dict),'Existing Worker verification failed')
+              return body['result']
+          settings=read('/settings')
+          subdomain=read('/subdomain')
+          require(subdomain.get('enabled') is False and subdomain.get('previews_enabled') is False,'Staging preview is enabled')
+          require(any(b.get('name')=='CACHE' and b.get('type')=='kv_namespace' and b.get('namespace_id')=='f4456d28b86643a9b43b3bd6a3e0e281' for b in settings.get('bindings',[])), 'Existing authorized CACHE KV binding not verified')
+          require(not any(b.get('type')=='d1' for b in settings.get('bindings',[])), 'Unexpected live D1 binding; reconcile before upload')
+          print('Existing private staging Worker and CACHE verified')
+          PY
           "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" versions upload --config wrangler.toml --tag "$GITHUB_SHA" --message "GitHub $GITHUB_SHA"
       - name: Require explicit upload enablement
         if: vars.STAGING_UPLOAD_APPROVED != 'true'

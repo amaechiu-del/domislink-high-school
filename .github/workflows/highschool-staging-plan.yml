@@ -2,7 +2,7 @@ name: High School staging deployment plan
 on:
   workflow_dispatch:
   push:
-    branches: [feature/education-worker-foundation]
+    branches: [feature/education-worker-foundation, review/deis-draft-policy]
     paths:
       - '.github/workflows/highschool-staging-plan.yml'
       - 'src/**'
@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   plan:
-    if: github.ref == 'refs/heads/feature/education-worker-foundation'
+    if: github.ref == 'refs/heads/feature/education-worker-foundation' || github.ref == 'refs/heads/review/deis-draft-policy'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

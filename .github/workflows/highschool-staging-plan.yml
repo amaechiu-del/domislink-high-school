@@ -53,3 +53,14 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
+      - name: Checkout pinned shared DEIS engine (not a deployable)
+        uses: actions/checkout@v4
+        with:
+          repository: amaechiu-del/pwa-central
+          ref: 82932a1ba5019f2c3cf25b72160b7e34c58b635e
+          path: .deis-central
+          persist-credentials: false
+      - name: Verify shared DEIS integration against actual syllabus
+        env:
+          DEIS_CENTRAL_ROOT: ${{ github.workspace }}/.deis-central
+        run: node --test tests/deis-shared-plan.test.mjs

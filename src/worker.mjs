@@ -1,7 +1,8 @@
 import {tenantApi} from './tenant-api.mjs';
+import {browserAuthRoute} from './browser-auth-routes.mjs';
 function json(body,status=200,head=false){return new Response(head?null:JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'}});}
 export default {
- async fetch(request,env){
+ async fetch(request,env,{fetcher=fetch}={}){
  const path=new URL(request.url).pathname;
  if(path==='/health'||path==='/ready'){
  if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
@@ -14,7 +15,7 @@ export default {
  return json({status:failures.length?'not_ready':'ready',checks,failures},failures.length?503:200,head);
  }
  if(path==='/api'||path.startsWith('/api/')){
- try{return await tenantApi(request,env) ?? new Response('Not found',{status:404});}catch{return json({error:'unavailable'},503);}
+ try{return await browserAuthRoute(request,env,{fetcher}) ?? await tenantApi(request,env,{fetcher}) ?? new Response('Not found',{status:404});}catch{return json({error:'unavailable'},503);}
  }
  if(!env.ASSETS)return json({error:'assets_unbound'},503);
  return env.ASSETS.fetch(request);

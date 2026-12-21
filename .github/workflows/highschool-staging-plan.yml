@@ -29,13 +29,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: amaechiu-del/domislink-sso
-          ref: fc86f835420aa6e4abed5943d0fa17860631baf8
+          ref: 2e610262a7e427530d55dbf8a769dccae35a8c57
           path: .sso-contract
           persist-credentials: false
       - name: Verify vendored identity SDK byte parity
         run: |
           cmp src/sso-staging-userinfo.mjs .sso-contract/sdk/academy-staging-userinfo.mjs
-          node --test .sso-contract/tests/academy-staging-userinfo.test.mjs
+          for file in browser-auth.mjs auth-store.mjs bounded-json.mjs oidc.mjs session-store.mjs; do cmp "src/identity/$file" ".sso-contract/sdk/academy-browser/$file"; done
+          node --test .sso-contract/tests/academy-staging-userinfo.test.mjs .sso-contract/tests/academy-browser-contract.test.mjs
       - run: node --test tests/*.test.mjs
       - run: node scripts/build-assets.mjs
       - run: node scripts/build-evidence.mjs

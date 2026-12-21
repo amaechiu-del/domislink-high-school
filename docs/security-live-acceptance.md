@@ -22,3 +22,7 @@ node scripts/probe-staging.mjs
 ```
 
 Probe requests never follow redirects or print credentials. Anonymous 401/403 or a redirect to the configured team's login endpoint is only observed denial, not verification of policy membership. Health must identify the expected service; explicit ASSETS/CACHE healthy and DB=false /ready 503 is bootstrap only, never full acceptance. No D1 provisioning is authorized. Full release acceptance also requires the existing signed evidence, exact commit and tested rollback gates.
+
+## Browser identity readiness extension (2026-12-21)
+
+The existing probe CLI additionally requests GET /api/auth/readiness and GET /api/auth/session with the same approved service token and no browser cookie. It does not invoke login, callback, logout, or any write. It can report only exact configured identity and existing table shape, plus observed application-level anonymous session denial. REC-04 remains on hold; do not run on any alternate origin or retry an Access mutation. The full evidence validator now separately requires verified registration/issuer, actual browser login, replay and cross-tenant denial, membership revocation, local logout, and OneLink registration evidence. A dry run, fixture, or read-only probe cannot establish those gates. No database provisioning or migration.

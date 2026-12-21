@@ -52,10 +52,28 @@ export async function probeStaging({clientId,clientSecret,accessTeamOrigin},fetc
   fullReadinessObserved:anonymousDeniedObserved&&serviceMatched&&ready.status===200&&r?.status==='ready'&&Object.values(bindings).every(Boolean),
   accessVerified:false,complete:false,productionAuthorized:false};
 }
+
+// Optional read-only hosted identity preflight, never starts login or creates state.
+export async function probeStagingIdentity({clientId,clientSecret},fetcher=fetch){
+ if(![clientId,clientSecret].every(v=>typeof v==='string'&&v.trim()&&!/[\r\n]/.test(v)))throw Error('Missing or invalid Access credentials');
+ const headers={'CF-Access-Client-Id':clientId,'CF-Access-Client-Secret':clientSecret};
+ const get=path=>fetcher(origin+path,{method:'GET',headers,redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(10000)});
+ const ready=await get('/api/auth/readiness'),r=await readJson(ready);
+ const session=await get('/api/auth/session'),s=await readJson(session);
+ const checks=Object.fromEntries(['configuration','transactions','sessions','membership'].map(k=>[k,r?.checks?.[k]===true]));
+ return {hostname:new URL(origin).hostname,authReadinessStatus:ready.status,sessionStatus:session.status,checks,
+  authReadinessObserved:ready.status===200&&r?.service==='domislink-high-school'&&r?.status==='configured'&&
+    r?.hostedLoginVerified===false&&r?.publicationAllowed===false&&Object.values(checks).every(Boolean),
+  cookieLessSessionDeniedObserved:session.status===401&&s?.error==='access_denied',
+  browserLoginVerified:false,oneLinkRegistrationVerified:false,complete:false,productionAuthorized:false};
+}
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  try{
-  const evidence=await probeStaging({clientId:process.env.ACCESS_CLIENT_ID,clientSecret:process.env.ACCESS_CLIENT_SECRET,accessTeamOrigin:process.env.ACCESS_TEAM_ORIGIN});
+  const credentials={clientId:process.env.ACCESS_CLIENT_ID,clientSecret:process.env.ACCESS_CLIENT_SECRET,accessTeamOrigin:process.env.ACCESS_TEAM_ORIGIN};
+  const evidence=await probeStaging(credentials);
+  evidence.identity=await probeStagingIdentity(credentials);
   console.log(JSON.stringify(evidence,null,2));
-  if(!evidence.fullReadinessObserved)process.exitCode=1;
+  if(!evidence.fullReadinessObserved||!evidence.identity.authReadinessObserved||!evidence.identity.cookieLessSessionDeniedObserved)process.exitCode=1;
  }catch{console.error('Staging probe failed; verify authorized endpoint and credentials.');process.exitCode=1;}
 }

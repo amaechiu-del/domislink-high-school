@@ -22,7 +22,7 @@ export function templateInput(syllabus,{level,authority,subject,previous,reviewM
 export function runSharedPlan(root,input){
  root=realpathSync(root);
  const git=args=>execFileSync("git",["-C",root,...args],{encoding:"utf8",timeout:10000}).trim();
- if(git(["rev-parse","--show-toplevel"])!==root||git(["rev-parse","HEAD"])!==centralRevision||git(["status","--porcelain","--untracked-files=all"]))throw Error("Clean pinned PWA Central checkout required");
+ if(realpathSync(git(["rev-parse","--show-toplevel"]))!==root||git(["rev-parse","HEAD"])!==centralRevision||git(["status","--porcelain","--untracked-files=all"]))throw Error("Clean pinned PWA Central checkout required");
  return JSON.parse(execFileSync(process.execPath,[join(root,"scripts/plan-academy-revision.mjs")],{input:JSON.stringify(input),encoding:"utf8",timeout:30000,maxBuffer:32*1024*1024}));
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

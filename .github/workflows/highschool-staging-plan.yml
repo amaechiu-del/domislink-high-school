@@ -2,17 +2,20 @@ name: High School staging deployment plan
 on:
   workflow_dispatch:
   push:
-    branches: [feature/education-worker-foundation]
+    branches: [feature/education-worker-foundation, review/deis-draft-policy]
     paths:
       - '.github/workflows/highschool-staging-plan.yml'
       - 'src/**'
       - 'wrangler.toml'
-      - 'scripts/build-assets.mjs'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'config/manifests/highschool-staging.json'
+      - 'docs/security-live-acceptance.md'
 permissions:
   contents: read
 jobs:
   plan:
-    if: github.ref == 'refs/heads/feature/education-worker-foundation'
+    if: github.ref == 'refs/heads/feature/education-worker-foundation' || github.ref == 'refs/heads/review/deis-draft-policy'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -22,6 +25,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Checkout pinned Central SSO consumer SDK
+        uses: actions/checkout@v4
+        with:
+          repository: amaechiu-del/domislink-sso
+          ref: 2e610262a7e427530d55dbf8a769dccae35a8c57
+          path: .sso-contract
+          persist-credentials: false
+      - name: Verify vendored identity SDK byte parity
+        run: |
+          cmp src/sso-staging-userinfo.mjs .sso-contract/sdk/academy-staging-userinfo.mjs
+          for file in browser-auth.mjs auth-store.mjs bounded-json.mjs oidc.mjs session-store.mjs; do cmp "src/identity/$file" ".sso-contract/sdk/academy-browser/$file"; done
+          node --test .sso-contract/tests/academy-staging-userinfo.test.mjs .sso-contract/tests/academy-browser-contract.test.mjs
       - run: node --test tests/*.test.mjs
       - run: node scripts/build-assets.mjs
       - run: node scripts/build-evidence.mjs
@@ -50,3 +65,16 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
+      - name: Checkout pinned shared DEIS engine (not a deployable)
+        uses: actions/checkout@v4
+        with:
+          repository: amaechiu-del/pwa-central
+          ref: 42ce95f4bac9a7fc14300f328f213dec3745da74
+          path: .deis-central
+          persist-credentials: false
+      - name: Verify shared DEIS integration against actual syllabus
+        env:
+          DEIS_CENTRAL_ROOT: ${{ github.workspace }}/.deis-central
+        run: node --test tests/deis-shared-plan.test.mjs
+      - name: Verify scoped official source admission and durable curriculum gate (offline)
+        run: node --test .deis-central/test/source-review-admission.test.js .deis-central/test/curriculum-revision-processor.test.js .deis-central/test/durable-curriculum-scheduled.test.js

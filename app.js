@@ -63,3 +63,17 @@ renderDrafts();
 
 on('tutor-ask',()=>{const query=$('tutor-question').value.trim();const root=$('tutor-response');if(!query){root.textContent='Enter a topic or question.';return;}const terms=query.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2);const bank=Object.entries({Mathematics:lessons,English:englishLessons,Science:scienceLessons}).flatMap(([subject,items])=>Object.entries(items).map(([topic,lesson])=>({subject,topic,lesson})));const ranked=bank.map(x=>({...x,score:terms.filter(t=> (x.topic+' '+x.lesson.body).toLowerCase().includes(t)).length})).sort((a,b)=>b.score-a.score);const match=ranked[0];root.textContent=match&&match.score>0?match.subject+' — '+match.topic+': '+match.lesson.body+' Practice: '+match.lesson.question+' Explanation: '+match.lesson.explanation:'No matching local lesson. AI Studio is not connected in this preview.';});
 on('tutor-listen',()=>{if('speechSynthesis' in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance($('tutor-response').textContent));}});
+
+/* Verified account state is never cached or saved to localStorage. Practice stays local. */
+(async()=>{
+ const panel=$('identity-panel');if(!panel||location.origin!=='https://highschool-staging.domislink.com')return;
+ panel.hidden=false;const status=$('identity-status'),login=$('identity-login'),logout=$('identity-logout');
+ try{
+  const r=await fetch('/api/auth/session',{credentials:'same-origin',cache:'no-store',redirect:'error'});
+  if(r.status===401){status.textContent='Sign in to verify school membership. Practice remains local.';login.hidden=false;return;}
+  if(r.status===403){status.textContent='School membership or permission is required.';logout.hidden=false;return;}
+  if(!r.ok)throw Error('unavailable');
+  const s=await r.json();if(s.authenticated!==true||typeof s.tenantId!=='string')throw Error('unavailable');
+  status.textContent='Verified school membership: '+s.tenantId+'. Learning progress is local practice only.';logout.hidden=false;
+ }catch{status.textContent='Staging sign-in is unavailable. You can continue local practice.';}
+})();

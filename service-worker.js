@@ -1,4 +1,4 @@
-const CACHE='domislink-highschool-v3';
+const CACHE='domislink-highschool-v4';
 const PUBLIC=['/index.html','/style.css','/app.js','/manifest.json','/syllabuses.json','/icons/school.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PUBLIC))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('domislink-highschool-')&&k!==CACHE).map(k=>caches.delete(k))))));

@@ -27,5 +27,22 @@
     "restorePreviousVerifiedVersion": true,
     "detachNewDomainBeforeRemovingAccess": true,
     "deleteWorker": false
+  },
+  "identityAcceptance": {
+    "required": true,
+    "issuer": "https://sso-staging.domislink.com",
+    "callback": "https://highschool-staging.domislink.com/api/auth/sso/callback",
+    "browserStorageSchema": "existing independently approved auth_transactions and academic_sessions; not provisioned",
+    "requiredChecks": [
+      "authReadinessObserved",
+      "registeredCallbackVerified",
+      "issuerVerified",
+      "browserLoginVerified",
+      "callbackReplayDenied",
+      "crossTenantDenied",
+      "membershipRevocationVerified",
+      "localLogoutVerified",
+      "oneLinkRegistrationVerified"
+    ]
   }
 }

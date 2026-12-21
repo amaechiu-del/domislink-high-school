@@ -20,7 +20,8 @@
         <!-- Home View -->
         <section id="home-view" class="view">
             <div class="welcome-card">
-                <h2>Welcome, Scholar</h2><h3>Practice performance</h3><p id="exam-history"></p><button class="btn-primary" data-view="exam-view">Timed examinations</button><button class="btn-secondary" data-view="teacher-view">Teacher drafts</button><button class="btn-secondary" data-view="tutor-view">Learning tutor</button><button class="btn-secondary" data-view="guardian-view">Local practice report</button>
+                <h2>Welcome, Scholar</h2>
+                <section id="identity-panel" hidden aria-label="DomisLink account"><p id="identity-status" role="status">Checking staging sign-in…</p><form action="/api/auth/sso/login" method="get" id="identity-login" hidden><label>School tenant ID <input type="text" name="tenant" maxlength="80" pattern="[A-Za-z0-9_\-]{1,80}" autocomplete="off" required></label><button class="btn-primary" type="submit">Sign in with DomisLink</button></form><form action="/api/auth/logout" method="post" id="identity-logout" hidden><button class="btn-secondary" type="submit">Sign out</button></form></section><h3>Practice performance</h3><p id="exam-history"></p><button class="btn-primary" data-view="exam-view">Timed examinations</button><button class="btn-secondary" data-view="teacher-view">Teacher drafts</button><button class="btn-secondary" data-view="tutor-view">Learning tutor</button><button class="btn-secondary" data-view="guardian-view">Local practice report</button>
                 <div class="gamification-stats-card">
                     <div class="stat-item"><span class="label">XP</span><span id="xp-display">0</span></div>
                     <div class="stat-item"><span class="label">Rank</span><span id="level-display">Level 1</span></div>
@@ -151,7 +152,7 @@
         <p class="copyright">&copy; 2024 - 2025 DomisLink. All Rights Reserved.</p>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
     
     <script src="app.js"></script>
 </body>

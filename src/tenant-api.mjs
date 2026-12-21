@@ -1,14 +1,24 @@
-import {authorizeApi} from './api-security.mjs';
-import {createTokenVerifier} from './sso-token-verifier.mjs';
+import {authorizeTenant} from '../scripts/tenant-authorization.mjs';
+import {createStagingUserinfoVerifier,StagingIdentityError} from './sso-staging-userinfo.mjs';
 import {lookupMembership} from './d1-membership.mjs';
 const json=(body,status)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'}});
 export async function tenantApi(request,env,{fetcher=fetch}={}){
- const match=/^\/api\/tenants\/([a-zA-Z0-9_-]{1,80})\/membership$/.exec(new URL(request.url).pathname);
+ const url=new URL(request.url),match=/^\/api\/tenants\/([a-zA-Z0-9_-]{1,80})\/membership$/.exec(url.pathname);
  if(!match)return null;
  if(request.method!=='GET')return new Response(null,{status:405,headers:{Allow:'GET','cache-control':'no-store'}});
- // Explicit opt-in until the issuer's API access-token contract is verified.
- if(env.TENANT_API_ENABLED!=='true'||!env.DB||!env.SSO_CLIENT_ID||!env.SSO_ACCESS_TOKEN_USE)return json({error:'unavailable'},503);
- const verify=createTokenVerifier({clientId:env.SSO_CLIENT_ID,fetcher});
- const result=await authorizeApi(request,{tenantId:match[1],permission:'membership:read'},{client:{clientId:env.SSO_CLIENT_ID},verifyToken:async token=>{const claims=await verify(token);if(claims.token_use!==env.SSO_ACCESS_TOKEN_USE||claims.token_use!=='access')throw Error('Wrong token purpose');return claims;},lookupMembership:(sub,tenant)=>lookupMembership(env.DB,sub,tenant)});
+ // This Worker is an isolated staging candidate. Do not fall back to the old
+ // production-issuer JWT verifier (ordinary SSO clients use opaque tokens).
+ if(env.TENANT_API_ENABLED!=='true'||!env.DB)return json({error:'unavailable'},503);
+ let verify;
+ try{verify=createStagingUserinfoVerifier({application:'high-school',issuer:env.SSO_ISSUER,clientId:env.SSO_CLIENT_ID,
+   origin:url.origin,mode:env.SSO_IDENTITY_MODE,enabled:env.SSO_USERINFO_ENABLED,fetcher});}
+ catch{return json({error:'unavailable'},503);}
+ const token=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get('Authorization')??'')?.[1];
+ if(!token)return json({error:'access_denied'},401);
+ let principal;
+ try{principal=await verify(token);}catch(e){return json({error:e instanceof StagingIdentityError&&e.status===401?'access_denied':'unavailable'},e instanceof StagingIdentityError&&e.status===401?401:503);}
+ let membership;
+ try{membership=await lookupMembership(env.DB,principal.subject,match[1]);}catch{return json({error:'unavailable'},503);}
+ const result=authorizeTenant({verified:true,sub:principal.subject},membership,{tenantId:match[1],permission:'membership:read'});
  return result.allowed?json({tenantId:result.tenantId,subject:result.sub},200):json({error:'access_denied'},result.status);
 }

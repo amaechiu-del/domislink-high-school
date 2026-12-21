@@ -25,6 +25,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Checkout pinned Central SSO consumer SDK
+        uses: actions/checkout@v4
+        with:
+          repository: amaechiu-del/domislink-sso
+          ref: fc86f835420aa6e4abed5943d0fa17860631baf8
+          path: .sso-contract
+          persist-credentials: false
+      - name: Verify vendored identity SDK byte parity
+        run: |
+          cmp src/sso-staging-userinfo.mjs .sso-contract/sdk/academy-staging-userinfo.mjs
+          node --test .sso-contract/tests/academy-staging-userinfo.test.mjs
       - run: node --test tests/*.test.mjs
       - run: node scripts/build-assets.mjs
       - run: node scripts/build-evidence.mjs

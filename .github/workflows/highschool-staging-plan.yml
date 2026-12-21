@@ -57,10 +57,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: amaechiu-del/pwa-central
-          ref: 82932a1ba5019f2c3cf25b72160b7e34c58b635e
+          ref: 42ce95f4bac9a7fc14300f328f213dec3745da74
           path: .deis-central
           persist-credentials: false
       - name: Verify shared DEIS integration against actual syllabus
         env:
           DEIS_CENTRAL_ROOT: ${{ github.workspace }}/.deis-central
         run: node --test tests/deis-shared-plan.test.mjs
+      - name: Verify scoped official source admission and durable curriculum gate (offline)
+        run: node --test .deis-central/test/source-review-admission.test.js .deis-central/test/curriculum-revision-processor.test.js .deis-central/test/durable-curriculum-scheduled.test.js

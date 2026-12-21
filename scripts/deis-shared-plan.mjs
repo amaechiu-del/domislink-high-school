@@ -5,7 +5,7 @@ import {join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {policy} from "./deis-draft-plan.mjs";
 
-export const centralRevision="82932a1ba5019f2c3cf25b72160b7e34c58b635e";
+export const centralRevision="42ce95f4bac9a7fc14300f328f213dec3745da74";
 const syllabusFile=new URL("../syllabuses.json",import.meta.url);
 const sha=s=>createHash("sha256").update(s).digest("hex");
 const read=file=>JSON.parse(readFileSync(file,"utf8").replace(/^\uFEFF/,""));

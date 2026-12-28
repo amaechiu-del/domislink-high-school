@@ -1,4 +1,5 @@
 import {resolveEnrollmentSelection} from './enrollment-selection.mjs';
+import {guardianConsentStatus} from './guardian-consent-status.mjs';
 import {enrollmentStatus} from './enrollment-status.mjs';
 import {submitEnrollment} from './enrollment-submission.mjs';
 import {createEnrollmentEvaluator} from './enrollment-eligibility.mjs';
@@ -10,6 +11,17 @@ const json=(body,status)=>new Response(JSON.stringify(body),{status,headers:{'co
 export async function tenantApi(request,env,{fetcher=fetch}={}){
  const match=/^\/api\/tenants\/([a-zA-Z0-9_-]{1,80})\/membership$/.exec(new URL(request.url).pathname);
  const enrollment=/^\/api\/tenants\/([a-zA-Z0-9_-]{1,80})\/enrollment-selection$/.exec(new URL(request.url).pathname);
+ const consent=/^\/api\/tenants\/([a-zA-Z0-9_-]{1,80})\/guardian-consent-status$/.exec(new URL(request.url).pathname);
+ if(consent){
+  if(request.method!=='GET')return new Response(null,{status:405,headers:{Allow:'GET','cache-control':'no-store'}});
+  if(env.TENANT_API_ENABLED!=='true'||env.ENROLLMENT_SUBMISSION_ENABLED!=='true'||!env.DB||!env.SSO_CLIENT_ID||env.SSO_ACCESS_TOKEN_USE!=='access')return json({error:'unavailable'},503);
+  const verify=createTokenVerifier({clientId:env.SSO_CLIENT_ID,fetcher});
+  const result=await authorizeApi(request,{tenantId:consent[1],permission:'enrollment:read'},{client:{clientId:env.SSO_CLIENT_ID},verifyToken:async token=>{const claims=await verify(token);if(claims.token_use!=='access')throw Error('Wrong token purpose');return claims;},lookupMembership:(sub,tenant)=>lookupMembership(env.DB,sub,tenant)});
+  if(!result.allowed)return json({error:'access_denied'},result.status);
+  const p=new URL(request.url).searchParams;
+  if([...p.keys()].length!==1||! /^[A-Za-z0-9_-]{1,128}$/.test(p.get('courseId')||''))return json({error:'invalid_request'},400);
+  return json(await guardianConsentStatus(env.DB,{tenantId:consent[1],learnerId:result.sub,courseId:p.get('courseId')}),200);
+ }
  const submission=/^\/api\/tenants\/([a-zA-Z0-9_-]{1,80})\/enrollments$/.exec(new URL(request.url).pathname);
  if(submission){
   if(!['GET','POST'].includes(request.method))return new Response(null,{status:405,headers:{Allow:'GET, POST','cache-control':'no-store'}});

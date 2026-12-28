@@ -1,0 +1,16 @@
+name: UDBF enrollment validation
+on:
+  push:
+    branches: [build/udbf-school-enrollment]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  enrollment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/enrollment-selection.test.mjs tests/enrollment-api.test.mjs tests/enrollment-persistence.test.mjs

@@ -1,4 +1,7 @@
 import {resolveEnrollmentSelection} from './enrollment-selection.mjs';
+import {submitEnrollment} from './enrollment-submission.mjs';
+import {createEnrollmentEvaluator} from './enrollment-eligibility.mjs';
+import {enrollmentRecords} from './d1-enrollment-records.mjs';
 import {authorizeApi} from './api-security.mjs';
 import {createTokenVerifier} from './sso-token-verifier.mjs';
 import {lookupMembership} from './d1-membership.mjs';
@@ -6,6 +9,13 @@ const json=(body,status)=>new Response(JSON.stringify(body),{status,headers:{'co
 export async function tenantApi(request,env,{fetcher=fetch}={}){
  const match=/^\/api\/tenants\/([a-zA-Z0-9_-]{1,80})\/membership$/.exec(new URL(request.url).pathname);
  const enrollment=/^\/api\/tenants\/([a-zA-Z0-9_-]{1,80})\/enrollment-selection$/.exec(new URL(request.url).pathname);
+ const submission=/^\/api\/tenants\/([a-zA-Z0-9_-]{1,80})\/enrollments$/.exec(new URL(request.url).pathname);
+ if(submission){
+  if(request.method!=='POST')return new Response(null,{status:405,headers:{Allow:'POST','cache-control':'no-store'}});
+  if(env.TENANT_API_ENABLED!=='true'||env.ENROLLMENT_SUBMISSION_ENABLED!=='true'||!env.DB||!env.SSO_CLIENT_ID||env.SSO_ACCESS_TOKEN_USE!=='access')return json({error:'unavailable'},503);
+  const verify=createTokenVerifier({clientId:env.SSO_CLIENT_ID,fetcher});
+  return submitEnrollment(request,{tenantId:submission[1],db:env.DB,evaluate:createEnrollmentEvaluator(enrollmentRecords(env.DB)),authorize:(req,route)=>authorizeApi(req,route,{client:{clientId:env.SSO_CLIENT_ID},verifyToken:async token=>{const claims=await verify(token);if(claims.token_use!=='access')throw Error('Wrong token purpose');return claims;},lookupMembership:(sub,tenant)=>lookupMembership(env.DB,sub,tenant)})});
+ }
  if(!match&&!enrollment)return null;
  if(request.method!=='GET')return new Response(null,{status:405,headers:{Allow:'GET','cache-control':'no-store'}});
  // Explicit opt-in until the issuer's API access-token contract is verified.

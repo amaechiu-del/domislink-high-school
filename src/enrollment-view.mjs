@@ -15,7 +15,7 @@ export function mountEnrollment(root,session){
  let course=null,busy=false;
  const reset=()=>{course=null;submit.disabled=true;};level.addEventListener('change',reset);syllabus.addEventListener('change',reset);
  async function task(fn){if(busy)return;busy=true;check.disabled=refresh.disabled=submit.disabled=level.disabled=syllabus.disabled=true;try{await fn();}catch(e){status.textContent=e.message;}finally{busy=false;check.disabled=refresh.disabled=level.disabled=syllabus.disabled=false;submit.disabled=!course;}}
- form.addEventListener('submit',e=>{e.preventDefault();reset();task(async()=>{const r=await client.selection(level.value,syllabus.value);course=r.courseId;status.textContent='Curriculum found. Enrollment remains subject to eligibility and consent.';});});
+ form.addEventListener('submit',e=>{e.preventDefault();reset();task(async()=>{const r=await client.selection(level.value,syllabus.value);const consent=await client.consent(r.courseId);course=['verified','not-required'].includes(consent.status)?r.courseId:null;status.textContent=consent.status==='required'?'Verified guardian consent required before enrollment.':course?'Curriculum found. You may request enrollment; final eligibility is checked by the server.':'Consent status unavailable.';});});
  submit.addEventListener('click',()=>task(async()=>{const r=await client.submit(course);reset();status.textContent=r.created?'Request saved; pending confirmation.':'Request not created.';}));
  refresh.addEventListener('click',()=>task(async()=>{const r=await client.status();results.replaceChildren(...r.items.map(x=>el('li',x.courseId+' — '+x.state)));status.textContent=r.items.length?'Enrollment records loaded.':'No enrollment records.';}));
 }

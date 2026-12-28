@@ -8,5 +8,5 @@ export function enrollmentClient({tenantId,getAccessToken,fetcher=fetch}){
  if(!r.ok)throw Error(({401:'Sign-in required',403:'Eligibility or permission requirements not met',409:'Enrollment already exists or requirements changed',503:'Enrollment temporarily unavailable'})[r.status]||'Enrollment request unsuccessful');
  return r.json();
  }
- return {selection:(level,syllabus)=>call('/enrollment-selection?'+new URLSearchParams({level,syllabus})),submit:courseId=>call('/enrollments','POST',{courseId}),consent:courseId=>call('/guardian-consent-status?'+new URLSearchParams({courseId})),status:()=>call('/enrollments')};
+ return {selection:(level,syllabus)=>call('/enrollment-selection?'+new URLSearchParams({level,syllabus})),submit:courseId=>call('/enrollments','POST',{courseId}),consent:courseId=>call('/guardian-consent-status?'+new URLSearchParams({courseId})),consent:courseId=>call('/guardian-consent-status?'+new URLSearchParams({courseId})),status:()=>call('/enrollments')};
 }

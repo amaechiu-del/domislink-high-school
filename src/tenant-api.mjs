@@ -1,5 +1,6 @@
 import {resolveEnrollmentSelection} from './enrollment-selection.mjs';
 import {guardianConsentStatus} from './guardian-consent-status.mjs';
+import {guardianConsentStatus} from './guardian-consent-status.mjs';
 import {enrollmentStatus} from './enrollment-status.mjs';
 import {submitEnrollment} from './enrollment-submission.mjs';
 import {createEnrollmentEvaluator} from './enrollment-eligibility.mjs';
@@ -34,13 +35,22 @@ export async function tenantApi(request,env,{fetcher=fetch}={}){
   }
   return submitEnrollment(request,{tenantId:submission[1],db:env.DB,evaluate:createEnrollmentEvaluator(enrollmentRecords(env.DB)),authorize:(req,route)=>authorizeApi(req,route,{client:{clientId:env.SSO_CLIENT_ID},verifyToken:async token=>{const claims=await verify(token);if(claims.token_use!=='access')throw Error('Wrong token purpose');return claims;},lookupMembership:(sub,tenant)=>lookupMembership(env.DB,sub,tenant)})});
  }
- if(!match&&!enrollment)return null;
+ const consent=/^\/api\/tenants\/([a-zA-Z0-9_-]{1,80})\/guardian-consent-status$/.exec(new URL(request.url).pathname);
+ if(!match&&!enrollment&&!consent)return null;
  if(request.method!=='GET')return new Response(null,{status:405,headers:{Allow:'GET','cache-control':'no-store'}});
  // Explicit opt-in until the issuer's API access-token contract is verified.
  if(env.TENANT_API_ENABLED!=='true'||!env.DB||!env.SSO_CLIENT_ID||!env.SSO_ACCESS_TOKEN_USE)return json({error:'unavailable'},503);
+ if(consent&&env.ENROLLMENT_SUBMISSION_ENABLED!=='true')return json({error:'unavailable'},503);
  if(enrollment&&env.ENROLLMENT_SELECTION_ENABLED!=='true')return json({error:'unavailable'},503);
  const verify=createTokenVerifier({clientId:env.SSO_CLIENT_ID,fetcher});
- const result=await authorizeApi(request,{tenantId:(match||enrollment)[1],permission:enrollment?'enrollment:read':'membership:read'},{client:{clientId:env.SSO_CLIENT_ID},verifyToken:async token=>{const claims=await verify(token);if(claims.token_use!==env.SSO_ACCESS_TOKEN_USE||claims.token_use!=='access')throw Error('Wrong token purpose');return claims;},lookupMembership:(sub,tenant)=>lookupMembership(env.DB,sub,tenant)});
+ const result=await authorizeApi(request,{tenantId:(match||enrollment||consent)[1],permission:(enrollment||consent)?'enrollment:read':'membership:read'},{client:{clientId:env.SSO_CLIENT_ID},verifyToken:async token=>{const claims=await verify(token);if(claims.token_use!==env.SSO_ACCESS_TOKEN_USE||claims.token_use!=='access')throw Error('Wrong token purpose');return claims;},lookupMembership:(sub,tenant)=>lookupMembership(env.DB,sub,tenant)});
+ if(consent){
+  if(!result.allowed)return json({error:'access_denied'},result.status);
+  const p=new URL(request.url).searchParams;
+  const courseId=p.get('courseId');
+  if([...p.keys()].length!==1||!courseId||!/^[A-Za-z0-9_-]{1,128}$/.test(courseId))return json({error:'invalid_selection'},400);
+  return json(await guardianConsentStatus(env.DB,{tenantId:consent[1],learnerId:result.sub,courseId}),200);
+ }
  if(enrollment){
   if(!result.allowed)return json({error:'access_denied'},result.status);
   const p=new URL(request.url).searchParams;

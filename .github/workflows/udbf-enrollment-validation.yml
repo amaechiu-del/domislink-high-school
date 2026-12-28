@@ -13,4 +13,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/enrollment-selection.test.mjs tests/enrollment-api.test.mjs tests/enrollment-persistence.test.mjs tests/enrollment-submission.test.mjs
+      - run: node --test tests/enrollment-selection.test.mjs tests/enrollment-api.test.mjs tests/enrollment-persistence.test.mjs tests/enrollment-submission.test.mjs tests/enrollment-eligibility.test.mjs tests/enrollment-worker-route.test.mjs

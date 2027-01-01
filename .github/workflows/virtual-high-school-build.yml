@@ -99,5 +99,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: virtual-high-school-browser-evidence
-          path: test-results/playwright-report
+          path: playwright-report
           if-no-files-found: ignore

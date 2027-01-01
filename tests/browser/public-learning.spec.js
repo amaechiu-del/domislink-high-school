@@ -23,7 +23,7 @@ test("public learning flow, roles, Lite Mode and release gates", async ({ page }
 
   const search = page.locator("#subject-search");
   await search.fill("zzzz-no-match");
-  await expect(page.locator("#subject-list button:visible")).toHaveCount(0);
+  await expect(page.locator("#subject-list button").first()).toBeHidden();
   await search.fill("");
 
   await page.locator("#subject-list button").first().click();

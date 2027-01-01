@@ -75,7 +75,7 @@
     const snapshot = {};
     SAFE_PROGRESS_KEYS.forEach((key) => {
       const value = source && source.getItem(key);
-      if (value !== null) snapshot[key] = value;
+      if (value !== null && value !== undefined) snapshot[key] = value;
     });
     return Object.freeze(snapshot);
   }

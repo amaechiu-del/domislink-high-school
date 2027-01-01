@@ -9,8 +9,8 @@
                         <option value="sss2" data-i18n="grades.sss2">SSS 2 (Senior Secondary 2)</option>
                         <option value="sss3" data-i18n="grades.sss3">SSS 3 (Senior Secondary 3)</option>
                     </select></label><b id="score" role="status" aria-live="polite"></b></nav></section>
-<aside class="review-panel" aria-labelledby="review-title"><h2 id="review-title" data-i18n="review.title">Review missed questions</h2><p id="review-status" role="status" aria-live="polite"></p><nav aria-label="Revision controls" data-i18n-label="review.controls"><button id="review" type="button" data-i18n="review.action">Review a missed question</button><button id="clear-review" type="button" data-i18n="review.clear">Clear this class review</button></nav><p data-i18n="review.privacy">Up to 20 missed questions for each class are kept in this browser. No answers, names or accounts are saved. Anyone using this browser can see them; clear the list on a shared device. Review does not earn extra XP.</p></aside>
-<article><h2 id="topic" lang="en"></h2><p id="lesson" lang="en"></p><form><label for="answer"><strong id="question" lang="en" tabindex="-1" aria-live="polite"></strong></label><input id="answer" data-i18n-placeholder="question.answer" type="number" step="any" inputmode="decimal" required placeholder="Your answer"><nav aria-label="Question controls" data-i18n-label="question.controls"><button id="check" type="submit" data-i18n="question.check">Check answer</button><button id="next" type="button" data-i18n="question.next">Next question →</button></nav></form><p role="status" id="feedback"></p><details><summary data-i18n="question.working">Show working</summary><p id="working" lang="en"></p></details></article></main>
+<aside class="review-panel" aria-labelledby="review-title"><h2 id="review-title" data-i18n="review.title">Review missed or saved questions</h2><p id="review-status" role="status" aria-live="polite"></p><nav aria-label="Revision controls" data-i18n-label="review.controls"><button id="review" type="button" data-i18n="review.action">Review a saved question</button><button id="review-next" type="button" disabled data-i18n="review.next">Next saved question</button><button id="clear-review" type="button" data-i18n="review.clear">Clear this class review</button></nav><p data-i18n="review.privacy">Up to 20 missed or manually saved questions for each class are kept in this browser. No answers, names or accounts are saved. Anyone using this browser can see them; clear the list on a shared device. Review does not earn extra XP.</p></aside>
+<article><h2 id="topic" lang="en"></h2><p id="lesson" lang="en"></p><form><label for="answer"><strong id="question" lang="en" tabindex="-1" aria-live="polite"></strong></label><input id="answer" data-i18n-placeholder="question.answer" type="number" step="any" inputmode="decimal" required placeholder="Your answer"><nav aria-label="Question controls" data-i18n-label="question.controls"><button id="check" type="submit" data-i18n="question.check">Check answer</button><button id="next" type="button" data-i18n="question.next">Next question →</button><button id="save-review" type="button" data-i18n="question.save">Save for review</button></nav></form><p role="status" id="feedback"></p><details><summary data-i18n="question.working">Show working</summary><p id="working" lang="en"></p></details></article></main>
 <footer data-i18n="footer">Free practice · Progress stays on this device. Earn 10 XP for each correct answer before viewing the working.</footer>
 <script>
 const $=id=>document.getElementById(id),level=$('level-toggle'),details=document.querySelector('details'),form=document.querySelector('form')
@@ -49,9 +49,13 @@ function saveReview(grade,list){
  }catch{reviewStorage=false}
 }
 function renderReview(){
- const count=readReview(level.value).length
+ const list=readReview(level.value),count=list.length
+ const already=current&&list.some(t=>same(t,current))
  $('review-status').textContent=msg(count===1?'review.one':'review.many',{count},count+' '+(count===1?'question':'questions')+' to revisit in this class.')+(reviewStorage?'':msg('review.temporary',{},' Browser storage is unavailable; this list lasts only until you close or reload the page.'))
  $('review').disabled=count===0;$('clear-review').disabled=count===0
+ $('review-next').disabled=!reviewMode||count===0||(count===1&&already)
+ $('save-review').disabled=!current||reviewMode||already
+ $('save-review').textContent=already?msg('question.saved',{},'Saved for review'):msg('question.save',{},'Save for review')
 }
 function recordMiss(){
  const list=readReview(level.value)
@@ -100,6 +104,8 @@ $('next').focus()}
 level.onchange=()=>{saveLevel();draw()}
 $('next').onclick=()=>draw(true)
 $('review').onclick=()=>{const item=readReview(level.value)[0];if(item)draw(true,item)}
+$('review-next').onclick=()=>{const list=readReview(level.value);if(!reviewMode||!list.length)return;const index=list.findIndex(t=>same(t,current));draw(true,list[(index+1)%list.length])}
+$('save-review').onclick=()=>{if(!reviewMode&&current){recordMiss();$('question').focus({preventScroll:true})}}
 $('clear-review').onclick=()=>{if(!confirm(msg('review.confirm',{},'Clear missed-question review for this class on this browser? Your XP will stay.')))return;saveReview(level.value,[]);if(reviewMode)draw(true);else renderReview()}
 window.addEventListener('storage',e=>{if(e.key===null||e.key===reviewPrefix+level.value)renderReview()})
 draw()

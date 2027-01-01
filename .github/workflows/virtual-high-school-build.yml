@@ -13,6 +13,7 @@ on:
       - "service-worker.js"
       - "identity-contracts.js"
       - "role-workspace.js"
+      - "public-acceptance.js"
       - "tests/**"
       - ".github/workflows/virtual-high-school-build.yml"
   pull_request:
@@ -46,6 +47,7 @@ jobs:
           node --check public-learning.js
           node --check identity-contracts.js
           node --check role-workspace.js
+          node --check public-acceptance.js
           node --check tests/browser-smoke.js
       - name: Validate manifest and local icon
         run: |

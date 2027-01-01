@@ -110,3 +110,5 @@
 // Browser gate selector and report paths are kept deterministic.
 
 // Navigation and report gates are validated in Chromium.
+
+// Search gate asserts native hidden state.

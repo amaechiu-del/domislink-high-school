@@ -26,9 +26,19 @@
                     <div class="stat-item"><span class="label">Streak</span><span id="streak-display">0 🔥</span></div>
                 </div>
             </div>
+            <div class="role-entry-panel" aria-labelledby="role-entry-title">
+                <h3 id="role-entry-title">Choose your DomisLink learning view</h3>
+                <p class="role-entry-note">These are informational entry points. Approved DomisLink SSO will be connected after issuer and client verification.</p>
+                <div class="role-entry-grid">
+                    <button type="button" class="role-entry-card" data-role-entry="student"><strong>Student</strong><span>Learn and track your progress</span></button>
+                    <button type="button" class="role-entry-card" data-role-entry="parent"><strong>Parent</strong><span>Review a learner’s progress</span></button>
+                    <button type="button" class="role-entry-card" data-role-entry="teacher"><strong>Teacher</strong><span>Prepare classroom work</span></button>
+                    <button type="button" class="role-entry-card" data-role-entry="school"><strong>School</strong><span>Prepare a tenant workspace</span></button>
+                </div>
+            </div>
         </section>
 
-        <!-- Syllabus / Learn View -->
+        <!-- Identity and workspace preparation -->
         <section id="syllabus-view" class="view hidden">
             <div class="guidance-panel">
                 <div class="guidance-step">
@@ -161,6 +171,9 @@
 
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     
-    <script src="app.js"></script>\n    <script src="public-learning.js"></script>
+    <script src="identity-contracts.js"></script>
+    <script src="role-workspace.js"></script>
+    <script src="app.js"></script>
+    <script src="public-learning.js"></script>
 </body>
 </html>

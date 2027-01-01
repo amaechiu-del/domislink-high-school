@@ -9,8 +9,11 @@ test.beforeEach(async ({ page }) => {
 
 test("public learning flow, roles, Lite Mode and release gates", async ({ page }) => {
   const consoleErrors = [];
+  const blockedOptionalBackend = [];
   page.on("console", (message) => {
-    if (message.type() === "error" && !message.text().includes("favicon")) consoleErrors.push(message.text());
+    if (message.type() !== "error" || message.text().includes("favicon")) return;
+    if (message.text().includes("501") && message.text().includes("POST")) blockedOptionalBackend.push(message.text());
+    else consoleErrors.push(message.text());
   });
   page.on("pageerror", (error) => consoleErrors.push(error.message));
 

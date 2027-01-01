@@ -15,6 +15,9 @@ on:
       - "role-workspace.js"
       - "public-acceptance.js"
       - "tests/**"
+      - "tests/browser/**"
+      - "playwright.config.cjs"
+      - "package.json"
       - ".github/workflows/virtual-high-school-build.yml"
   pull_request:
     paths:
@@ -65,3 +68,37 @@ jobs:
       - name: Block public private-service URLs
         run: |
           ! grep -R -Eiq "https?://[^\" ]*(central-pay|sso-admin|registry-admin|analytics-admin|backend|internal)" index.html identity-contracts.js role-workspace.js
+
+  browser-release-gate:
+    needs: static-foundation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install browser test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local preview server
+        run: |
+          python3 -m http.server 4173 > /tmp/virtual-high-school-server.log 2>&1 &
+          echo $! > /tmp/virtual-high-school-server.pid
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/index.html > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/virtual-high-school-server.log
+          exit 1
+      - name: Run Chromium release gate
+        run: npm run test:browser
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: virtual-high-school-browser-evidence
+          path: test-results/browser-report
+          if-no-files-found: ignore

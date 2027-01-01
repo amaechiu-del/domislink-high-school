@@ -4,8 +4,12 @@ const STATIC_ASSETS = [
     "/index.html",
     "/style.css",
     "/app.js",
+    "/public-learning.js",
     "/manifest.json",
     "/syllabuses.json",
+    "/quizzes.json",
+    "/videos.json",
+    "/icon.svg",
     "/favicon.ico",
     "/security.js"
 ];

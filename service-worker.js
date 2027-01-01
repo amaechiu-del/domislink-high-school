@@ -1,13 +1,19 @@
-﻿const CACHE_NAME = "domislink-highschool-v2";
+﻿const CACHE_NAME = "domislink-highschool-v3-local-hardening";
+const OFFLINE_FALLBACK = "/index.html";
 const STATIC_ASSETS = [
     "/",
     "/index.html",
     "/style.css",
     "/app.js",
+    "/public-learning.js",
     "/manifest.json",
     "/syllabuses.json",
+    "/quizzes.json",
+    "/videos.json",
+    "/icon.svg",
     "/favicon.ico",
-    "/security.js"
+    "/security.js",
+    "/public-asset-manifest.json"
 ];
 
 self.addEventListener("install", (event) => {
@@ -51,6 +57,9 @@ self.addEventListener("fetch", (event) => {
                     });
                 }
                 return networkResponse;
+            }).catch(() => {
+                if (event.request.mode === "navigate") return caches.match(OFFLINE_FALLBACK);
+                return new Response("Offline content unavailable.", { status: 503, headers: { "Content-Type": "text/plain" } });
             });
         })
     );

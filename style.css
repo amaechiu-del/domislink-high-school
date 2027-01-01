@@ -518,3 +518,63 @@ body {
     background: #fff;
     min-height: 70vh;
 }
+
+/* Public-learning enhancements */
+.public-search-label { display: block; margin: 12px 0 6px; font-weight: 700; }
+.public-search { width: 100%; max-width: 520px; padding: 12px; border: 1px solid #d4af37; border-radius: 10px; font: inherit; }
+.lite-mode * { animation: none !important; transition: none !important; }
+.lite-mode img, .lite-mode video, .lite-mode .production-footer { display: none !important; }
+
+/* Identity and workspace preparation */
+.role-entry-panel, .workspace-card {
+    background: var(--white);
+    color: var(--dark);
+    border-radius: var(--radius-card);
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+.role-entry-panel h3, .workspace-card h2 { color: var(--dark); margin-bottom: .5rem; }
+.role-entry-note, .private-services-note, .workspace-status { color: var(--gray); font-size: .95rem; }
+.role-entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+.role-entry-card { min-height: 88px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .25rem; text-align: left; padding: 1rem; border: 2px solid var(--primary-light); border-radius: 16px; background: #fffdf5; color: var(--dark); cursor: pointer; }
+.role-entry-card strong { font-size: 1.05rem; }
+.role-entry-card span { color: var(--gray); font-size: .86rem; }
+.role-entry-card:focus-visible, .role-entry-card:hover { border-color: var(--primary); outline: 3px solid rgba(212,175,55,.25); }
+.profile-shell { margin: 1.25rem 0; padding: 1rem; border-radius: 16px; background: #f8f9fc; }
+.profile-shell h3 { color: var(--dark); }
+.profile-shell dl { display: grid; gap: .6rem; margin: 0; }
+.profile-shell dl div { display: grid; grid-template-columns: 120px 1fr; gap: .75rem; border-bottom: 1px solid #e8e8ee; padding-bottom: .45rem; }
+.profile-shell dt { font-weight: 700; color: var(--gray); }
+.profile-shell dd { margin: 0; color: var(--dark); }
+#sso-entry:disabled { opacity: .65; cursor: not-allowed; }
+.workspace-eyebrow { color: var(--primary-dark); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; }
+@media (max-width: 520px) {
+    .role-entry-grid { grid-template-columns: 1fr; }
+    .profile-shell dl div { grid-template-columns: 1fr; gap: .15rem; }
+    .role-entry-card { min-height: 72px; }
+}
+
+/* Public learning acceptance and accessibility */
+.sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+.public-status { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 12px; background: #fff8dc; color: #3f3210; font-weight: 600; }
+.offline-mode .public-status { background: #fff0d5; color: #6a3f00; }
+.accessible-control, button, select, input { min-height: 44px; }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #175cd3; outline-offset: 2px; }
+.lite-mode .public-status, .lite-mode .role-entry-panel, .lite-mode .workspace-card { box-shadow: none; }
+.lite-mode .lesson-content, .lite-mode #quiz-container { font-size: 1rem; line-height: 1.7; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+/* Native hidden state must win over component display rules. */
+[hidden] { display: none !important; }
+
+/* Authoritative content catalog */
+#content-catalog-panel { margin: 1.25rem 0; }
+.content-card { background: #fff; color: var(--dark); border: 1px solid #e7e7ee; border-radius: 16px; padding: 1rem; margin: .75rem 0; box-shadow: 0 3px 10px rgba(0,0,0,.04); }
+.content-card h4 { margin: 0 0 .35rem; color: var(--dark); }
+.content-card p { margin: .3rem 0; color: var(--gray); font-size: .9rem; }
+.content-status { font-weight: 600; }
+.content-disabled { display: inline-block; color: var(--gray); padding: .65rem 0; }
+.catalog-empty { color: var(--gray); padding: 1rem 0; }

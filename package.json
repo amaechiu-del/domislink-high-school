@@ -1,1 +1,10 @@
-{ "name": "domislink", "private": true }
+{
+  "name": "domislink-virtual-high-school",
+  "private": true,
+  "scripts": { "test:browser": "playwright test tests/browser/public-learning.spec.js",
+    "test:hosted": "playwright test tests/browser/hosted-preview.spec.js",
+    "release:report": "node scripts/create-hosted-release-report.mjs",
+    "validate:public": "node scripts/validate-public-assets.mjs",
+    "generate:catalog": "node scripts/generate-content-catalog.mjs" },
+  "devDependencies": { "@playwright/test": "^1.52.0" }
+}

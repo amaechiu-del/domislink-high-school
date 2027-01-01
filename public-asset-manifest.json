@@ -1,0 +1,21 @@
+{
+  "version": "2027-01-01-local-hardening-1",
+  "assets": [
+    "/",
+    "/index.html",
+    "/style.css",
+    "/app.js",
+    "/public-learning.js",
+    "/public-acceptance.js",
+    "/content-catalog.js",
+    "/identity-contracts.js",
+    "/role-workspace.js",
+    "/manifest.json",
+    "/icon.svg",
+    "/syllabuses.json",
+    "/quizzes.json",
+    "/videos.json",
+    "/service-worker.js",
+    "/security.js"
+  ]
+}

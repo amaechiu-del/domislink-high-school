@@ -1,0 +1,117 @@
+name: Virtual High School foundation build
+
+on:
+  push:
+    paths:
+      - "index.html"
+      - "app.js"
+      - "public-learning.js"
+      - "app.js.backup"
+      - "style.css"
+      - "manifest.json"
+      - "icon.svg"
+      - "service-worker.js"
+      - "identity-contracts.js"
+      - "role-workspace.js"
+      - "public-acceptance.js"
+      - "public-asset-manifest.json"
+      - "content-catalog.js"
+      - "scripts/generate-content-catalog.mjs"
+      - "scripts/content-catalog-logic.cjs"
+      - "scripts/**"
+      - "tests/**"
+      - "tests/browser/**"
+      - "playwright.config.cjs"
+      - "package.json"
+      - ".github/workflows/virtual-high-school-build.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "app.js"
+      - "public-learning.js"
+      - "app.js.backup"
+      - "style.css"
+      - "manifest.json"
+      - "icon.svg"
+      - "service-worker.js"
+      - ".github/workflows/virtual-high-school-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate HTML and runtime files
+        run: |
+          test "$(tail -n 1 index.html)" = "</html>"
+          test -f app.js
+          test -f public-learning.js
+          test -f service-worker.js
+          node --check app.js
+          node --check public-learning.js
+          node --check identity-contracts.js
+          node --check role-workspace.js
+          node --check public-acceptance.js
+          node --check content-catalog.js
+          node --check scripts/generate-content-catalog.mjs
+          node --check tests/browser-smoke.js
+          node --check scripts/validate-public-assets.mjs
+      - name: Validate manifest and local icon
+        run: |
+          test -f manifest.json
+          test -f icon.svg
+          grep -q '"/icon.svg"' manifest.json
+      - name: Block public payment credentials and scripts
+        run: |
+          ! grep -q -E 'pk_(live|test)_[A-Za-z0-9]+' app.js index.html
+          ! grep -q 'js.paystack.co' index.html
+      - name: Validate service worker source
+        run: test -f service-worker.js
+      - name: Generate authoritative content catalog
+        run: npm run generate:catalog
+      - name: Run identity, workspace, asset and catalog tests
+        run: node --test tests/*.test.js
+      - name: Validate public asset manifest and privacy boundary
+        run: npm run validate:public
+      - name: Block public private-service URLs
+        run: |
+          ! grep -R -Eiq "https?://[^\" ]*(central-pay|sso-admin|registry-admin|analytics-admin|backend|internal)" index.html identity-contracts.js role-workspace.js
+
+  browser-release-gate:
+    needs: static-foundation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Generate catalog for browser gate
+        run: npm run generate:catalog
+      - name: Start local preview server
+        run: |
+          python3 -m http.server 4173 > /tmp/virtual-high-school-server.log 2>&1 &
+          echo $! > /tmp/virtual-high-school-server.pid
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/index.html > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/virtual-high-school-server.log
+          exit 1
+      - name: Run Chromium release gate
+        run: npm run test:browser
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: virtual-high-school-browser-evidence
+          path: playwright-report
+          if-no-files-found: ignore

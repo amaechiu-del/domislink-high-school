@@ -17,7 +17,7 @@ test("public learning flow, roles, Lite Mode and release gates", async ({ page }
   await expect(page.locator("#home-view")).toBeVisible();
   await expect(page.locator("#sso-entry")).toBeDisabled();
 
-  await page.getByRole("button", { name: /Learn/i }).click();
+  await page.locator(".bottom-nav .nav-item[data-view=\"syllabus-view\"]").click();
   await expect(page.locator("#syllabus-view")).toBeVisible();
   await expect(page.locator("#subject-list button").first()).toBeVisible({ timeout: 10000 });
 
@@ -39,7 +39,7 @@ test("public learning flow, roles, Lite Mode and release gates", async ({ page }
   await page.locator("#back-to-topics").click();
   await expect(page.locator("#topics-view")).toBeVisible();
 
-  await page.getByRole("button", { name: /Home/i }).click();
+  await page.locator(".bottom-nav .nav-item[data-view=\"home-view\"]").click();
   await page.locator('[data-role-entry="student"]').click();
   await expect(page.locator("#workspace-view")).toBeVisible();
   await expect(page.locator("#sso-entry")).toBeDisabled();

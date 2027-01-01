@@ -1,22 +1,74 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DomisLink High School · Maths practice</title>
-<style>*{box-sizing:border-box}body{margin:auto;max-width:760px;padding:22px;background:#f1f5fa;color:#13294a;font:17px/1.55 system-ui}header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#12537d}section{background:#143763;color:white;padding:26px;border-radius:22px;margin:22px 0}article{background:white;padding:24px;border-radius:22px}h1,h2{line-height:1.2;margin:12px 0}small{color:#98e9cb;font-weight:bold;letter-spacing:2px}button,select,input{font:inherit;padding:12px;border:1px solid #b8cbdf;border-radius:13px;background:white;color:#143763;max-width:100%}button{cursor:pointer;font-weight:600}input{width:100%;margin:12px 0}button[type=submit]{background:#075d52;color:white}footer{margin:20px 0;font-size:14px}#feedback{font-weight:bold}select{width:100%}</style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><title>DomisLink High School · Maths practice</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:760px;padding:22px;background:#f1f5fa;color:#13294a;font:17px/1.55 system-ui}header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#12537d}section{background:#143763;color:white;padding:26px;border-radius:22px;margin:22px 0}article{background:white;padding:24px;border-radius:22px}h1,h2{line-height:1.2;margin:12px 0}small{color:#98e9cb;font-weight:bold;letter-spacing:2px}button,select,input{font:inherit;padding:12px;border:1px solid #b8cbdf;border-radius:13px;background:white;color:#143763;max-width:100%}button{cursor:pointer;font-weight:600}input{width:100%;margin:12px 0}button[type=submit]{background:#075d52;color:white}footer{margin:20px 0;font-size:14px}#feedback{font-weight:bold}select{width:100%}button:disabled{opacity:.65;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,#question:focus-visible,a:focus-visible{outline:3px solid #e8af38;outline-offset:3px}summary{cursor:pointer;min-height:44px;display:list-item;padding-block:9px}#question{scroll-margin-top:24px}#feedback{min-height:1.5em}.review-panel{background:#e9f5f2;color:#143763;padding:16px;margin:18px 0;border:1px solid #b8cbdf;border-radius:18px}.review-panel p{margin:6px 0}.review-panel nav{justify-content:flex-start}.review-panel button{min-height:44px}.review-panel #clear-review{background:transparent}#language-panel{background:white;color:#143763;padding:16px;margin:18px 0;border:1px solid #b8cbdf;border-radius:18px}#language-panel p{margin:8px 0;font-size:14px}#language-panel select{min-height:44px}#language-panel label{display:block;font-weight:600}</style></head><body>
 <header><b>DomisLink High School</b><a href="https://domislink.com/">OneLink ↗</a></header>
-<section><small>MATHEMATICS</small><h1>Daily practice</h1><nav><label>Class <select id="level-toggle">
-                        <option value="jss1">JSS 1 (Junior Secondary 1)</option>
-                        <option value="jss2">JSS 2 (Junior Secondary 2)</option>
-                        <option value="jss3">JSS 3 (Junior Secondary 3)</option>
-                        <option value="sss1">SSS 1 (Senior Secondary 1)</option>
-                        <option value="sss2">SSS 2 (Senior Secondary 2)</option>
-                        <option value="sss3">SSS 3 (Senior Secondary 3)</option>
-                    </select></label><b id=score></b></nav></section>
-<article><h2 id=topic></h2><p id=lesson></p><form><label for=answer><strong id=question></strong></label><input id=answer type=number step=any required placeholder="Your answer"><nav><button type=submit>Check answer</button><button id=next type=button>Next question →</button></nav></form><p role=status id=feedback></p><details><summary>Show working</summary><p id=working></p></details></article>
-<footer>Free practice · Progress stays on this device. Earn 10 XP for each correct answer before viewing the working.</footer>
+<main><aside id="language-panel" aria-label="Interface language"><label for="ui-language" data-i18n="language">Interface language</label><select id="ui-language" disabled><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="es" lang="es">Español</option></select><p data-i18n="scope">Navigation and revision controls only. Mathematics topics, questions and worked solutions remain in English.</p><p id="language-state" role="status" aria-live="polite"></p></aside><section><small data-i18n="mathematics">MATHEMATICS</small><h1 data-i18n="daily">Daily practice</h1><nav><label><span data-i18n="class">Class</span> <select id="level-toggle">
+                        <option value="jss1" data-i18n="grades.jss1">JSS 1 (Junior Secondary 1)</option>
+                        <option value="jss2" data-i18n="grades.jss2">JSS 2 (Junior Secondary 2)</option>
+                        <option value="jss3" data-i18n="grades.jss3">JSS 3 (Junior Secondary 3)</option>
+                        <option value="sss1" data-i18n="grades.sss1">SSS 1 (Senior Secondary 1)</option>
+                        <option value="sss2" data-i18n="grades.sss2">SSS 2 (Senior Secondary 2)</option>
+                        <option value="sss3" data-i18n="grades.sss3">SSS 3 (Senior Secondary 3)</option>
+                    </select></label><b id="score" role="status" aria-live="polite"></b></nav></section>
+<aside class="review-panel" aria-labelledby="review-title"><h2 id="review-title" data-i18n="review.title">Review missed or saved questions</h2><p id="review-status" role="status" aria-live="polite"></p><nav aria-label="Revision controls" data-i18n-label="review.controls"><button id="review" type="button" data-i18n="review.action">Review a saved question</button><button id="review-next" type="button" disabled data-i18n="review.next">Next saved question</button><button id="clear-review" type="button" data-i18n="review.clear">Clear this class review</button></nav><p data-i18n="review.privacy">Up to 20 missed or manually saved questions for each class are kept in this browser. No answers, names or accounts are saved. Anyone using this browser can see them; clear the list on a shared device. Review does not earn extra XP.</p></aside>
+<article><h2 id="topic" lang="en"></h2><p id="lesson" lang="en"></p><form><label for="answer"><strong id="question" lang="en" tabindex="-1" aria-live="polite"></strong></label><input id="answer" data-i18n-placeholder="question.answer" type="number" step="any" inputmode="decimal" required placeholder="Your answer"><nav aria-label="Question controls" data-i18n-label="question.controls"><button id="check" type="submit" data-i18n="question.check">Check answer</button><button id="next" type="button" data-i18n="question.next">Next question →</button><button id="save-review" type="button" data-i18n="question.save">Save for review</button></nav></form><p role="status" id="feedback"></p><details><summary data-i18n="question.working">Show working</summary><p id="working" lang="en"></p></details></article></main>
+<aside class="review-panel" aria-labelledby="device-title"><h2 id="device-title" data-i18n="device.title">Shared device</h2><p data-i18n="device.help">Remove maths practice XP, saved questions for all classes and practice preferences from this browser. Close other practice tabs first.</p><button id="reset-device" type="button" data-i18n="device.action">Reset maths practice data</button><p id="device-state" role="status" aria-live="polite"></p></aside><footer data-i18n="footer">Free practice · Progress stays on this device. Earn 10 XP for each correct answer before viewing the working.</footer>
 <script>
 const $=id=>document.getElementById(id),level=$('level-toggle'),details=document.querySelector('details'),form=document.querySelector('form')
-let value,finished,seen,xp=0
-try{xp=Number(localStorage.getItem('mathXP'))||0}catch{}
-function draw(){
-let a=2+Math.floor(Math.random()*11),b=2+Math.floor(Math.random()*8),c=1+Math.floor(Math.random()*8)
+const levelKey='mathPracticeLevel',xpKey='mathXP',allowedLevels=['jss1','jss2','jss3','sss1','sss2','sss3']
+let value,finished,seen,xp=0,current,reviewMode=false,reviewWrong=false
+let uiModule=null,uiLocale='en',translate=null,localeStorage=true,feedbackState=null
+const uiLocaleKey='mathPracticeUiLocale:v1'
+let deviceMessage=null
+function renderDeviceMessage(){ $('device-state').textContent=deviceMessage?msg(deviceMessage.key,{},deviceMessage.fallback):'' }
+function setDeviceMessage(key,fallback){deviceMessage={key,fallback};renderDeviceMessage()}
+function msg(key,values,fallback){return translate?translate(key,values):fallback}
+function renderFeedback(){const state=feedbackState;$('feedback').textContent=state?msg(state.key,{},state.fallback)+(state.unsaved?msg('feedback.unsaved',{},' XP could not be saved on this device.'):''):''}
+function setFeedback(key,fallback){feedbackState=key?{key,fallback,unsaved:false}:null;renderFeedback()}
+const maxReview=20,reviewPrefix='mathPracticeReview:v1:',memoryReview=new Map();let reviewStorage=true
+try{
+ const saved=Number(localStorage.getItem(xpKey))
+ if(Number.isSafeInteger(saved)&&saved>=0)xp=saved
+ const rememberedLevel=localStorage.getItem(levelKey)
+ if(allowedLevels.includes(rememberedLevel))level.value=rememberedLevel
+}catch{}
+function saveLevel(){try{localStorage.setItem(levelKey,level.value)}catch{}}
+const validTuple=t=>Array.isArray(t)&&t.length===3&&t.every(Number.isInteger)&&t[0]>=2&&t[0]<=12&&t[1]>=2&&t[1]<=9&&t[2]>=1&&t[2]<=8
+const same=(a,b)=>a.join(',')===b.join(',')
+function readReview(grade){
+ if(!allowedLevels.includes(grade))return []
+ if(!reviewStorage)return memoryReview.get(grade)||[]
+ try{
+  const raw=localStorage.getItem(reviewPrefix+grade)
+  let rows=[];if(raw&&raw.length<4096)try{rows=JSON.parse(raw)}catch{}
+  const list=Array.isArray(rows)?rows.filter(validTuple).filter((t,i,a)=>a.findIndex(other=>same(other,t))===i).slice(-maxReview):[]
+  memoryReview.set(grade,list);return list
+ }catch{reviewStorage=false;return memoryReview.get(grade)||[]}
+}
+function saveReview(grade,list){
+ if(!allowedLevels.includes(grade))return
+ memoryReview.set(grade,list)
+ if(reviewStorage)try{
+  if(list.length)localStorage.setItem(reviewPrefix+grade,JSON.stringify(list));else localStorage.removeItem(reviewPrefix+grade)
+ }catch{reviewStorage=false}
+}
+function renderReview(){
+ const list=readReview(level.value),count=list.length
+ const already=current&&list.some(t=>same(t,current))
+ $('review-status').textContent=msg(count===1?'review.one':'review.many',{count},count+' '+(count===1?'question':'questions')+' to revisit in this class.')+(reviewStorage?'':msg('review.temporary',{},' Browser storage is unavailable; this list lasts only until you close or reload the page.'))
+ $('review').disabled=count===0;$('clear-review').disabled=count===0
+ $('review-next').disabled=!reviewMode||count===0||(count===1&&already)
+ $('save-review').disabled=!current||reviewMode||already
+ $('save-review').textContent=already?msg('question.saved',{},'Saved for review'):msg('question.save',{},'Save for review')
+}
+function recordMiss(){
+ const list=readReview(level.value)
+ if(!list.some(t=>same(t,current)))saveReview(level.value,[...list,current].slice(-maxReview))
+ renderReview()
+}
+function draw(moveFocus=false,tuple=null){
+ reviewMode=validTuple(tuple);reviewWrong=false
+ current=reviewMode?[...tuple]:[2+Math.floor(Math.random()*11),2+Math.floor(Math.random()*8),1+Math.floor(Math.random()*8)]
+ let [a,b,c]=current
 let [title,text,q,v,w]=[
 ['Order of operations','Multiply before adding.','What is '+c+' + '+a+' × '+b+'?',c+a*b,c+' + '+a*b+' = '+(c+a*b)],
 ['Percentages','Divide the percentage by 100 and multiply by the original amount.','Find '+b*5+'% of '+a*20+'.',a*b,b*5+' ÷ 100 × '+a*20+' = '+a*b],
@@ -25,13 +77,74 @@ let [title,text,q,v,w]=[
 ['Quadratic equations','Factor the quadratic into two linear expressions. Set each factor equal to zero.','Find the larger root of x² − '+(2*a+b)+'x + '+a*(a+b)+' = 0.',a+b,'(x − '+a+')(x − '+(a+b)+') = 0. The larger root is '+(a+b)+'.'],
 ['Differentiation','Multiply each coefficient by its exponent and reduce the exponent by one.','For y = '+b+'x² + '+c+'x, find dy/dx at x = '+a+'.',2*b*a+c,'dy/dx = '+2*b+'x + '+c+'. At x = '+a+', this gives '+(2*b*a+c)+'.']
 ][level.selectedIndex]
-value=v;finished=seen=false;details.open=false;form.reset();$('feedback').textContent=''
+value=v;finished=seen=false;details.open=false;form.reset();$('answer').disabled=false;$('check').disabled=false;setFeedback(null,'')
 for(let [id,str] of Object.entries({topic:title,lesson:text,question:q,working:w,score:xp+' XP'}))$(id).textContent=str
+renderReview()
+if(reviewMode)setFeedback('feedback.review','Review mode: answer independently to remove this question from your review list.')
+if(moveFocus){$('question').focus({preventScroll:true});$('question').scrollIntoView({block:'center'})}
 }
-details.ontoggle=()=>{if(details.open)seen=true}
-form.onsubmit=e=>{e.preventDefault();if(finished)return;if($('answer').valueAsNumber!==value){$('feedback').textContent='Try again. Use the lesson above or show the working.';return}
-finished=true;let earned=!seen&&!details.open;if(earned)xp+=10
-$('feedback').textContent=earned?'Correct! +10 XP':'Correct! Try the next one independently.'
-$('score').textContent=xp+' XP';try{localStorage.setItem('mathXP',xp)}catch{}}
-level.onchange=$('next').onclick=draw;draw()
-</script></html>
+function markWorkingSeen(){
+ if(seen)return
+ seen=true
+ if(!finished)setFeedback('feedback.working','Working viewed. You can still practise this question; XP is earned on independent answers.')
+}
+details.querySelector('summary').addEventListener('click',()=>{if(!details.open)markWorkingSeen()})
+details.ontoggle=()=>{if(details.open)markWorkingSeen()}
+form.onsubmit=e=>{e.preventDefault();if(finished)return;if($('answer').valueAsNumber!==value){if(!Number.isFinite($('answer').valueAsNumber))return;reviewWrong=true;recordMiss();setFeedback('feedback.retry','Try again. Use the lesson above or show the working.');return}
+finished=true;let earned=!reviewMode&&!seen&&!details.open&&xp<=Number.MAX_SAFE_INTEGER-10;if(earned)xp+=10
+$('check').disabled=true;$('answer').disabled=true
+setFeedback(earned?'feedback.earned':'feedback.correct',earned?'Correct! +10 XP':'Correct! Try the next one independently.')
+if(reviewMode){
+ const independent=!reviewWrong&&!seen&&!details.open
+ if(independent){
+  saveReview(level.value,readReview(level.value).filter(t=>!same(t,current)))
+  setFeedback('feedback.removed','Correct independently! Removed from this class review. No extra XP.')
+ }else setFeedback('feedback.retained','Correct! This question stays in your review list until you answer independently on the first try.')
+ renderReview()
+}
+$('score').textContent=xp+' XP';try{localStorage.setItem(xpKey,String(xp))}catch{if(earned&&feedbackState){feedbackState.unsaved=true;renderFeedback()}}
+$('next').focus()}
+level.onchange=()=>{saveLevel();draw()}
+$('next').onclick=()=>draw(true)
+$('review').onclick=()=>{const item=readReview(level.value)[0];if(item)draw(true,item)}
+$('review-next').onclick=()=>{const list=readReview(level.value);if(!reviewMode||!list.length)return;const index=list.findIndex(t=>same(t,current));draw(true,list[(index+1)%list.length])}
+$('save-review').onclick=()=>{if(!reviewMode&&current){recordMiss();$('question').focus({preventScroll:true})}}
+$('clear-review').onclick=()=>{if(!confirm(msg('review.confirm',{},'Clear missed-question review for this class on this browser? Your XP will stay.')))return;saveReview(level.value,[]);if(reviewMode)draw(true);else renderReview()}
+$('reset-device').onclick=()=>{
+ if(!confirm(msg('device.confirm',{},'Reset XP, every class review and maths practice preferences on this browser? This cannot be undone.')))return
+ const keys=[xpKey,levelKey,uiLocaleKey,...allowedLevels.map(grade=>reviewPrefix+grade)]
+ try{
+  for(const key of keys)localStorage.removeItem(key)
+  if(keys.some(key=>localStorage.getItem(key)!==null))throw Error('Removal not verified')
+ }catch{
+  setDeviceMessage('device.failed','Could not verify removal of all saved practice data. Some records may remain. Use browser site-data settings to clear them before sharing this device.')
+  return
+ }
+ xp=0;memoryReview.clear();reviewStorage=true;localeStorage=true;level.value='jss1'
+ if(uiModule)applyUiLocale('en')
+ draw(true)
+ setDeviceMessage('device.done','Maths practice data cleared in this browser.')
+}
+window.addEventListener('storage',e=>{
+ if(e.key===null||e.key===xpKey){
+  try{const saved=Number(localStorage.getItem(xpKey));if(Number.isSafeInteger(saved)&&saved>=0){xp=saved;$('score').textContent=xp+' XP'}}catch{}
+ }
+ if(e.key===null||e.key===reviewPrefix+level.value)renderReview()
+})
+draw()
+// Progressive enhancement: a missing/mismatched locale asset can never block English practice.
+function applyUiLocale(preference){
+ uiLocale=uiModule.localeFor(preference);translate=uiModule.translator(uiLocale);uiModule.applyLocale(document,uiLocale)
+ $('ui-language').value=uiLocale;document.title=translate('title')
+ for(const el of document.querySelectorAll('[data-i18n]'))el.textContent=translate(el.dataset.i18n)
+ for(const el of document.querySelectorAll('[data-i18n-label]'))el.setAttribute('aria-label',translate(el.dataset.i18nLabel))
+ for(const el of document.querySelectorAll('[data-i18n-placeholder]'))el.setAttribute('placeholder',translate(el.dataset.i18nPlaceholder))
+ $('language-panel').setAttribute('aria-label',translate('language'));$('language-state').textContent=localeStorage?'':translate('temporary')
+ renderReview();renderFeedback();renderDeviceMessage()
+}
+import('./locale-ui.mjs').then(module=>{
+ uiModule=module;let preference='en';try{preference=localStorage.getItem(uiLocaleKey)||'en'}catch{localeStorage=false}
+ applyUiLocale(preference);$('ui-language').disabled=false
+ $('ui-language').onchange=()=>{const chosen=module.localeFor($('ui-language').value);try{localStorage.setItem(uiLocaleKey,chosen)}catch{localeStorage=false}applyUiLocale(chosen)}
+}).catch(()=>{$('language-state').textContent='Language controls unavailable. English practice still works.'})
+</script></body></html>

@@ -128,3 +128,5 @@
 // Local release-hardening manifest is validated in CI and Chromium.
 
 // Public asset hardening checks are active in CI.
+
+// Asset scan excludes SVG namespace data URIs; browser checks network requests.

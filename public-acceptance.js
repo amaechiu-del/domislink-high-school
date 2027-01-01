@@ -106,3 +106,5 @@
 // Release-gate checks are executed in the review branch CI.
 
 // Browser release gate configuration is reviewed in CI.
+
+// Browser gate selector and report paths are kept deterministic.

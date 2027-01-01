@@ -383,6 +383,17 @@ function showTopics(subject) {
     });
 }
 
+async function loadApprovedLocalLesson(subject, topic) {
+    const lessonPath = `/lessons/${getTopicId(state.currentLevel, state.currentSyllabus, subject, topic)}.html`;
+    try {
+        const response = await fetch(lessonPath, { cache: "force-cache" });
+        if (response.ok) return await response.text();
+    } catch (error) {
+        console.warn("Approved local lesson unavailable", error);
+    }
+    return null;
+}
+
 async function startTeaching(subject, topic) {
     const topicId = `${state.currentSyllabus}-${subject}-${topic}-${state.currentLanguage}`;
     if (Date.now() >= state.expiryTime) {
@@ -391,6 +402,13 @@ async function startTeaching(subject, topic) {
     }
     fetchTopicTrivia(subject, topic);
     const cachedLesson = await getLocalLesson(topicId);
+    const approvedLocalLesson = await loadApprovedLocalLesson(subject, topic);
+    if (approvedLocalLesson) {
+        state.currentLessonText = approvedLocalLesson;
+        await saveLessonLocally(topicId, approvedLocalLesson);
+        renderLessonToUI(subject, topic, approvedLocalLesson);
+        return;
+    }
     if (cachedLesson && !navigator.onLine) {
         renderLessonToUI(subject, topic, cachedLesson);
         return;

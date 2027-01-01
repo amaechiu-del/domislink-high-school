@@ -1,0 +1,47 @@
+name: Virtual High School hosted preview acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      preview_url:
+        description: "Authorized HTTPS non-production preview URL"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  hosted-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Generate release report
+        env:
+          PREVIEW_URL: ${{ inputs.preview_url }}
+          GITHUB_SHA: ${{ github.sha }}
+          REPORT_PATH: hosted-release-report.md
+        run: node scripts/create-hosted-release-report.mjs
+      - name: Run hosted Chromium gate when URL is supplied
+        if: ${{ inputs.preview_url != '' }}
+        env:
+          BASE_URL: ${{ inputs.preview_url }}
+        run: npm run test:hosted
+      - name: Upload hosted release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: virtual-high-school-hosted-release-evidence
+          path: |
+            hosted-release-report.md
+            playwright-report
+            test-results/raw
+          if-no-files-found: ignore

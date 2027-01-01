@@ -116,3 +116,5 @@
 // Native hidden state is covered by the Chromium gate.
 
 // Approved local lesson assets are part of the release gate.
+
+// Role and Lite Mode gates use deterministic bottom-nav selectors.

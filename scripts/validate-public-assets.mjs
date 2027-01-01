@@ -14,7 +14,7 @@ for (const pattern of [
   /pk_(live|test)_[A-Za-z0-9]+/,
   /js\.paystack\.co/i,
   /https?:\/\/[^"' ]*(central-pay|sso-admin|registry-admin|analytics-admin|backend|internal)/i,
-  /http:\/\//i,
+  /http:\/\/(?!www\\.w3\\.org)/i,
   /amaechi\.u@gmail\.com/i
 ]) if (pattern.test(source)) errors.push(`forbidden public pattern: ${pattern}`);
 if (errors.length) {

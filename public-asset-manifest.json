@@ -7,6 +7,7 @@
     "/app.js",
     "/public-learning.js",
     "/public-acceptance.js",
+    "/content-catalog.js",
     "/identity-contracts.js",
     "/role-workspace.js",
     "/manifest.json",

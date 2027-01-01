@@ -118,3 +118,5 @@
 // Approved local lesson assets are part of the release gate.
 
 // Role and Lite Mode gates use deterministic bottom-nav selectors.
+
+// Optional AI endpoint is isolated in preview tests.

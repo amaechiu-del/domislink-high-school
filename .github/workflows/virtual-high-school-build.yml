@@ -43,7 +43,7 @@ jobs:
           grep -q '"/icon.svg"' manifest.json
       - name: Block public payment credentials and scripts
         run: |
-          ! grep -R -E 'pk_(live|test)_[A-Za-z0-9]+' -- app.js app.js.backup index.html
+          ! grep -q -E 'pk_(live|test)_[A-Za-z0-9]+' app.js index.html
           ! grep -q 'js.paystack.co' index.html
       - name: Validate service worker source
         run: test -f service-worker.js

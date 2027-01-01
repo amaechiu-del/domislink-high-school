@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><title>DomisLink High School · Maths practice</title>
-<style>*{box-sizing:border-box}body{margin:auto;max-width:760px;padding:22px;background:#f1f5fa;color:#13294a;font:17px/1.55 system-ui}header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#12537d}section{background:#143763;color:white;padding:26px;border-radius:22px;margin:22px 0}article{background:white;padding:24px;border-radius:22px}h1,h2{line-height:1.2;margin:12px 0}small{color:#98e9cb;font-weight:bold;letter-spacing:2px}button,select,input{font:inherit;padding:12px;border:1px solid #b8cbdf;border-radius:13px;background:white;color:#143763;max-width:100%}button{cursor:pointer;font-weight:600}input{width:100%;margin:12px 0}button[type=submit]{background:#075d52;color:white}footer{margin:20px 0;font-size:14px}#feedback{font-weight:bold}select{width:100%}button:disabled{opacity:.65;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,#question:focus-visible,a:focus-visible{outline:3px solid #e8af38;outline-offset:3px}summary{cursor:pointer;min-height:44px;display:list-item;padding-block:9px}#question{scroll-margin-top:24px}#feedback{min-height:1.5em}</style></head><body>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:760px;padding:22px;background:#f1f5fa;color:#13294a;font:17px/1.55 system-ui}header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#12537d}section{background:#143763;color:white;padding:26px;border-radius:22px;margin:22px 0}article{background:white;padding:24px;border-radius:22px}h1,h2{line-height:1.2;margin:12px 0}small{color:#98e9cb;font-weight:bold;letter-spacing:2px}button,select,input{font:inherit;padding:12px;border:1px solid #b8cbdf;border-radius:13px;background:white;color:#143763;max-width:100%}button{cursor:pointer;font-weight:600}input{width:100%;margin:12px 0}button[type=submit]{background:#075d52;color:white}footer{margin:20px 0;font-size:14px}#feedback{font-weight:bold}select{width:100%}button:disabled{opacity:.65;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,#question:focus-visible,a:focus-visible{outline:3px solid #e8af38;outline-offset:3px}summary{cursor:pointer;min-height:44px;display:list-item;padding-block:9px}#question{scroll-margin-top:24px}#feedback{min-height:1.5em}.review-panel{background:#e9f5f2;color:#143763;padding:16px;margin:18px 0;border:1px solid #b8cbdf;border-radius:18px}.review-panel p{margin:6px 0}.review-panel nav{justify-content:flex-start}.review-panel button{min-height:44px}.review-panel #clear-review{background:transparent}</style></head><body>
 <header><b>DomisLink High School</b><a href="https://domislink.com/">OneLink ↗</a></header>
 <main><section><small>MATHEMATICS</small><h1>Daily practice</h1><nav><label>Class <select id="level-toggle">
                         <option value="jss1">JSS 1 (Junior Secondary 1)</option>
@@ -9,12 +9,14 @@
                         <option value="sss2">SSS 2 (Senior Secondary 2)</option>
                         <option value="sss3">SSS 3 (Senior Secondary 3)</option>
                     </select></label><b id="score" role="status" aria-live="polite"></b></nav></section>
+<aside class="review-panel" aria-labelledby="review-title"><h2 id="review-title">Review missed questions</h2><p id="review-status" role="status" aria-live="polite"></p><nav aria-label="Revision controls"><button id="review" type="button">Review a missed question</button><button id="clear-review" type="button">Clear this class review</button></nav><p>Up to 20 missed questions for each class are kept in this browser. No answers, names or accounts are saved. Anyone using this browser can see them; clear the list on a shared device. Review does not earn extra XP.</p></aside>
 <article><h2 id="topic"></h2><p id="lesson"></p><form><label for="answer"><strong id="question" tabindex="-1" aria-live="polite"></strong></label><input id="answer" type="number" step="any" inputmode="decimal" required placeholder="Your answer"><nav aria-label="Question controls"><button id="check" type="submit">Check answer</button><button id="next" type="button">Next question →</button></nav></form><p role="status" id="feedback"></p><details><summary>Show working</summary><p id="working"></p></details></article></main>
 <footer>Free practice · Progress stays on this device. Earn 10 XP for each correct answer before viewing the working.</footer>
 <script>
 const $=id=>document.getElementById(id),level=$('level-toggle'),details=document.querySelector('details'),form=document.querySelector('form')
 const levelKey='mathPracticeLevel',xpKey='mathXP',allowedLevels=['jss1','jss2','jss3','sss1','sss2','sss3']
-let value,finished,seen,xp=0
+let value,finished,seen,xp=0,current,reviewMode=false,reviewWrong=false
+const maxReview=20,reviewPrefix='mathPracticeReview:v1:',memoryReview=new Map();let reviewStorage=true
 try{
  const saved=Number(localStorage.getItem(xpKey))
  if(Number.isSafeInteger(saved)&&saved>=0)xp=saved
@@ -22,8 +24,39 @@ try{
  if(allowedLevels.includes(rememberedLevel))level.value=rememberedLevel
 }catch{}
 function saveLevel(){try{localStorage.setItem(levelKey,level.value)}catch{}}
-function draw(moveFocus=false){
-let a=2+Math.floor(Math.random()*11),b=2+Math.floor(Math.random()*8),c=1+Math.floor(Math.random()*8)
+const validTuple=t=>Array.isArray(t)&&t.length===3&&t.every(Number.isInteger)&&t[0]>=2&&t[0]<=12&&t[1]>=2&&t[1]<=9&&t[2]>=1&&t[2]<=8
+const same=(a,b)=>a.join(',')===b.join(',')
+function readReview(grade){
+ if(!allowedLevels.includes(grade))return []
+ if(!reviewStorage)return memoryReview.get(grade)||[]
+ try{
+  const raw=localStorage.getItem(reviewPrefix+grade)
+  let rows=[];if(raw&&raw.length<4096)try{rows=JSON.parse(raw)}catch{}
+  const list=Array.isArray(rows)?rows.filter(validTuple).filter((t,i,a)=>a.findIndex(other=>same(other,t))===i).slice(-maxReview):[]
+  memoryReview.set(grade,list);return list
+ }catch{reviewStorage=false;return memoryReview.get(grade)||[]}
+}
+function saveReview(grade,list){
+ if(!allowedLevels.includes(grade))return
+ memoryReview.set(grade,list)
+ if(reviewStorage)try{
+  if(list.length)localStorage.setItem(reviewPrefix+grade,JSON.stringify(list));else localStorage.removeItem(reviewPrefix+grade)
+ }catch{reviewStorage=false}
+}
+function renderReview(){
+ const count=readReview(level.value).length
+ $('review-status').textContent=count+' '+(count===1?'question':'questions')+' to revisit in this class.'+(reviewStorage?'':' Browser storage is unavailable; this list lasts only until you close or reload the page.')
+ $('review').disabled=count===0;$('clear-review').disabled=count===0
+}
+function recordMiss(){
+ const list=readReview(level.value)
+ if(!list.some(t=>same(t,current)))saveReview(level.value,[...list,current].slice(-maxReview))
+ renderReview()
+}
+function draw(moveFocus=false,tuple=null){
+ reviewMode=validTuple(tuple);reviewWrong=false
+ current=reviewMode?[...tuple]:[2+Math.floor(Math.random()*11),2+Math.floor(Math.random()*8),1+Math.floor(Math.random()*8)]
+ let [a,b,c]=current
 let [title,text,q,v,w]=[
 ['Order of operations','Multiply before adding.','What is '+c+' + '+a+' × '+b+'?',c+a*b,c+' + '+a*b+' = '+(c+a*b)],
 ['Percentages','Divide the percentage by 100 and multiply by the original amount.','Find '+b*5+'% of '+a*20+'.',a*b,b*5+' ÷ 100 × '+a*20+' = '+a*b],
@@ -34,6 +67,8 @@ let [title,text,q,v,w]=[
 ][level.selectedIndex]
 value=v;finished=seen=false;details.open=false;form.reset();$('answer').disabled=false;$('check').disabled=false;$('feedback').textContent=''
 for(let [id,str] of Object.entries({topic:title,lesson:text,question:q,working:w,score:xp+' XP'}))$(id).textContent=str
+renderReview()
+if(reviewMode)$('feedback').textContent='Review mode: answer independently to remove this question from your review list.'
 if(moveFocus){$('question').focus({preventScroll:true});$('question').scrollIntoView({block:'center'})}
 }
 function markWorkingSeen(){
@@ -43,13 +78,24 @@ function markWorkingSeen(){
 }
 details.querySelector('summary').addEventListener('click',()=>{if(!details.open)markWorkingSeen()})
 details.ontoggle=()=>{if(details.open)markWorkingSeen()}
-form.onsubmit=e=>{e.preventDefault();if(finished)return;if($('answer').valueAsNumber!==value){$('feedback').textContent='Try again. Use the lesson above or show the working.';return}
-finished=true;let earned=!seen&&!details.open&&xp<=Number.MAX_SAFE_INTEGER-10;if(earned)xp+=10
+form.onsubmit=e=>{e.preventDefault();if(finished)return;if($('answer').valueAsNumber!==value){if(!Number.isFinite($('answer').valueAsNumber))return;reviewWrong=true;recordMiss();$('feedback').textContent='Try again. Use the lesson above or show the working.';return}
+finished=true;let earned=!reviewMode&&!seen&&!details.open&&xp<=Number.MAX_SAFE_INTEGER-10;if(earned)xp+=10
 $('check').disabled=true;$('answer').disabled=true
 $('feedback').textContent=earned?'Correct! +10 XP':'Correct! Try the next one independently.'
+if(reviewMode){
+ const independent=!reviewWrong&&!seen&&!details.open
+ if(independent){
+  saveReview(level.value,readReview(level.value).filter(t=>!same(t,current)))
+  $('feedback').textContent='Correct independently! Removed from this class review. No extra XP.'
+ }else $('feedback').textContent='Correct! This question stays in your review list until you answer independently on the first try.'
+ renderReview()
+}
 $('score').textContent=xp+' XP';try{localStorage.setItem(xpKey,String(xp))}catch{if(earned)$('feedback').textContent+=' XP could not be saved on this device.'}
 $('next').focus()}
 level.onchange=()=>{saveLevel();draw()}
 $('next').onclick=()=>draw(true)
+$('review').onclick=()=>{const item=readReview(level.value)[0];if(item)draw(true,item)}
+$('clear-review').onclick=()=>{if(!confirm('Clear missed-question review for this class on this browser? Your XP will stay.'))return;saveReview(level.value,[]);if(reviewMode)draw(true);else renderReview()}
+window.addEventListener('storage',e=>{if(e.key===null||e.key===reviewPrefix+level.value)renderReview()})
 draw()
 </script></body></html>

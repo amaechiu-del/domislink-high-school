@@ -39,6 +39,28 @@
         </section>
 
         <!-- Identity and workspace preparation -->
+        <section id="workspace-view" class="view hidden" data-tenant-scope="">
+            <button id="workspace-back" class="btn-secondary" type="button">← Back to home</button>
+            <div class="workspace-card" aria-live="polite">
+                <p class="workspace-eyebrow">DomisLink Virtual High School</p>
+                <h2 data-workspace-title>Workspace preparation</h2>
+                <p data-workspace-summary></p>
+                <p data-workspace-role class="workspace-role"></p>
+                <div class="profile-shell">
+                    <h3>Read-only learner profile</h3>
+                    <dl>
+                        <div><dt>Role</dt><dd data-workspace-role>Not signed in</dd></div>
+                        <div><dt>Level</dt><dd>Available after approved sign-in</dd></div>
+                        <div><dt>Curriculum</dt><dd>Available after approved sign-in</dd></div>
+                        <div><dt>Progress</dt><dd>Local learning progress remains on this device</dd></div>
+                    </dl>
+                </div>
+                <p data-workspace-status class="workspace-status"></p>
+                <button id="sso-entry" type="button" class="btn-primary" disabled>Sign in with DomisLink SSO (coming after verification)</button>
+                <p class="private-services-note">Payment, administration, Registry controls, analytics controls and backend services are not part of this public workspace.</p>
+            </div>
+        </section>
+
         <section id="syllabus-view" class="view hidden">
             <div class="guidance-panel">
                 <div class="guidance-step">

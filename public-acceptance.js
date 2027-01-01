@@ -108,3 +108,5 @@
 // Browser release gate configuration is reviewed in CI.
 
 // Browser gate selector and report paths are kept deterministic.
+
+// Navigation and report gates are validated in Chromium.

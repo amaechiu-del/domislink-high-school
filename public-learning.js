@@ -5,7 +5,7 @@
         document.body.classList.toggle("lite-mode", enabled);
         localStorage.setItem(STORAGE_KEY, enabled ? "1" : "0");
         const toggle = document.getElementById("lite-mode-toggle");
-        if (toggle) toggle.textContent = enabled ? "⚡ Lite Mode: On" : "⚡ Lite Mode";
+        if (toggle) { toggle.textContent = enabled ? "⚡ Lite Mode: On" : "⚡ Lite Mode"; toggle.setAttribute("aria-pressed", enabled ? "true" : "false"); }
     }
 
     function wireSubjectSearch() {
@@ -33,6 +33,8 @@
     function init() {
         wireSubjectSearch();
         wireLiteMode();
+        const status = document.getElementById("public-status");
+        if (status) status.textContent = navigator.onLine ? "Online: learning content can refresh." : "Offline mode: cached lessons and quizzes remain available.";
     }
 
     if (document.readyState === "loading") {

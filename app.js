@@ -66,6 +66,11 @@ function getTopicId(level, syllabus, subject, topic) {
     const sanitize = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '_');
     return `${sanitize(level)}_${sanitize(syllabus)}_${sanitize(subject)}_${sanitize(topic)}`;
 }
+function addListener(id, event, handler) {
+    const element = document.getElementById(id);
+    if (element) element.addEventListener(event, handler);
+}
+
 // DomisLink High School Academy - Complete App
 const PAYSTACK_PUBLIC_KEY = "";
 const XP_PER_TOPIC = 100;
@@ -176,33 +181,33 @@ async function init() {
     await autoSyncSyllabus();
     checkAccess();
     renderSyllabus();
-    document.getElementById("pay-button").addEventListener("click", payWithPaystack);
-    document.getElementById("ask-btn").addEventListener("click", askFollowUp);
-    document.getElementById("speak-btn").addEventListener("click", speakLesson);
-    document.getElementById("complete-btn").addEventListener("click", markTopicCompleted);
-    document.getElementById("voice-btn").addEventListener("click", startVoiceInput);
-    document.getElementById("level-toggle").addEventListener("change", (e) => {
+    addListener("pay-button", "click", payWithPaystack);
+    addListener("ask-btn", "click", askFollowUp);
+    addListener("speak-btn", "click", speakLesson);
+    addListener("complete-btn", "click", markTopicCompleted);
+    addListener("voice-btn", "click", startVoiceInput);
+    addListener("level-toggle", "change", (e) => {
         state.currentLevel = e.target.value;
         renderSyllabus();
     });
-    document.getElementById("quiz-btn").addEventListener("click", takeQuiz);
-    document.getElementById("video-btn").addEventListener("click", () => {
+    addListener("quiz-btn", "click", takeQuiz);
+    addListener("video-btn", "click", () => {
         const syllabusName = syllabuses[state.currentSyllabus]?.name || 'Curriculum';
         const query = `${syllabusName} ${state.currentLevel} ${state.currentSubject} ${state.currentTopic} lesson`;
         window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`, '_blank');
     });
-    document.getElementById("back-to-subjects").addEventListener("click", () => {
+    addListener("back-to-subjects", "click", () => {
         document.getElementById("subject-container").classList.remove("hidden");
         document.getElementById("topic-container").classList.add("hidden");
     });
-    document.getElementById("syllabus-toggle").addEventListener("change", (e) => {
+    addListener("syllabus-toggle", "change", (e) => {
         state.currentSyllabus = e.target.value;
         state.currentSubject = null;
         renderSyllabus();
         document.getElementById("subject-container").classList.remove("hidden");
         document.getElementById("topic-container").classList.add("hidden");
     });
-    document.getElementById("language-toggle").addEventListener("change", (e) => {
+    addListener("language-toggle", "change", (e) => {
         state.currentLanguage = e.target.value;
         updateUILanguage();
     });

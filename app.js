@@ -200,6 +200,10 @@ async function init() {
         document.getElementById("syllabus-view").classList.remove("hidden");
         document.getElementById("topics-view").classList.add("hidden");
     });
+    addListener("back-to-topics", "click", () => {
+        document.getElementById("lesson-view").classList.add("hidden");
+        document.getElementById("topics-view").classList.remove("hidden");
+    });
     addListener("syllabus-toggle", "change", (e) => {
         state.currentSyllabus = e.target.value;
         state.currentSubject = null;
@@ -389,6 +393,8 @@ async function startTeaching(subject, topic) {
         return;
     }
     state.currentTopic = topic;
+    document.getElementById("topics-view").classList.add("hidden");
+    document.getElementById("lesson-view").classList.remove("hidden");
     const output = document.getElementById("lesson-content");
     const followUp = document.getElementById("follow-up-container");
     const lessonHeader = document.getElementById("lesson-header");
@@ -490,6 +496,8 @@ function renderQuiz(questions) {
 
 function renderLessonToUI(subject, topic, text) {
     const output = document.getElementById("lesson-content");
+    document.getElementById("topics-view").classList.add("hidden");
+    document.getElementById("lesson-view").classList.remove("hidden");
     const loader = document.getElementById("loader-container");
     loader.classList.add("hidden");
     output.innerHTML = `<h3>${subject} Lesson</h3><div class="lesson-content">${formatContent(text)}</div>`;

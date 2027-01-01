@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DomisLink Virtual High School">
+  <rect width="512" height="512" rx="96" fill="#1E1E2E"/>
+  <path d="M112 160h288v48H112zM144 224h224v176H144z" fill="#D4AF37"/>
+  <path d="M176 272h160v32H176zM176 336h112v32H176z" fill="#1E1E2E"/>
+  <path d="M256 80l48 64h-96z" fill="#D4AF37"/>
+</svg>

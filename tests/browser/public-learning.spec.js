@@ -45,7 +45,7 @@ test("public learning flow, roles, Lite Mode and release gates", async ({ page }
   await expect(page.locator("#sso-entry")).toBeDisabled();
 
   await page.getByRole("button", { name: /Back to home/i }).click();
-  await page.getByRole("button", { name: /Learn/i }).click();
+  await page.locator(".bottom-nav .nav-item[data-view=\"syllabus-view\"]").click();
   await page.locator("#lite-mode-toggle").click();
   await expect(page.locator("body")).toHaveClass(/lite-mode/);
 

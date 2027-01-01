@@ -9,7 +9,7 @@
   function runVirtualHighSchoolSmoke(doc) {
     const documentRef = doc || root.document;
     assert(documentRef, "document is available");
-    ["home-view", "workspace-view", "syllabus-view", "topics-view", "lesson-view", "subject-search"].forEach((id) => {
+    ["home-view", "workspace-view", "syllabus-view", "topics-view", "lesson-view", "quiz-container", "subject-search", "public-status", "lite-mode-toggle"].forEach((id) => {
       assert(documentRef.getElementById(id), "#" + id + " exists");
     });
     assert(documentRef.querySelectorAll("[data-role-entry]").length === 4, "four role entry points exist");

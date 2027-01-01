@@ -11,13 +11,16 @@
                     </select></label><b id="score" role="status" aria-live="polite"></b></nav></section>
 <aside class="review-panel" aria-labelledby="review-title"><h2 id="review-title" data-i18n="review.title">Review missed or saved questions</h2><p id="review-status" role="status" aria-live="polite"></p><nav aria-label="Revision controls" data-i18n-label="review.controls"><button id="review" type="button" data-i18n="review.action">Review a saved question</button><button id="review-next" type="button" disabled data-i18n="review.next">Next saved question</button><button id="clear-review" type="button" data-i18n="review.clear">Clear this class review</button></nav><p data-i18n="review.privacy">Up to 20 missed or manually saved questions for each class are kept in this browser. No answers, names or accounts are saved. Anyone using this browser can see them; clear the list on a shared device. Review does not earn extra XP.</p></aside>
 <article><h2 id="topic" lang="en"></h2><p id="lesson" lang="en"></p><form><label for="answer"><strong id="question" lang="en" tabindex="-1" aria-live="polite"></strong></label><input id="answer" data-i18n-placeholder="question.answer" type="number" step="any" inputmode="decimal" required placeholder="Your answer"><nav aria-label="Question controls" data-i18n-label="question.controls"><button id="check" type="submit" data-i18n="question.check">Check answer</button><button id="next" type="button" data-i18n="question.next">Next question →</button><button id="save-review" type="button" data-i18n="question.save">Save for review</button></nav></form><p role="status" id="feedback"></p><details><summary data-i18n="question.working">Show working</summary><p id="working" lang="en"></p></details></article></main>
-<footer data-i18n="footer">Free practice · Progress stays on this device. Earn 10 XP for each correct answer before viewing the working.</footer>
+<aside class="review-panel" aria-labelledby="device-title"><h2 id="device-title" data-i18n="device.title">Shared device</h2><p data-i18n="device.help">Remove maths practice XP, saved questions for all classes and practice preferences from this browser. Close other practice tabs first.</p><button id="reset-device" type="button" data-i18n="device.action">Reset maths practice data</button><p id="device-state" role="status" aria-live="polite"></p></aside><footer data-i18n="footer">Free practice · Progress stays on this device. Earn 10 XP for each correct answer before viewing the working.</footer>
 <script>
 const $=id=>document.getElementById(id),level=$('level-toggle'),details=document.querySelector('details'),form=document.querySelector('form')
 const levelKey='mathPracticeLevel',xpKey='mathXP',allowedLevels=['jss1','jss2','jss3','sss1','sss2','sss3']
 let value,finished,seen,xp=0,current,reviewMode=false,reviewWrong=false
 let uiModule=null,uiLocale='en',translate=null,localeStorage=true,feedbackState=null
 const uiLocaleKey='mathPracticeUiLocale:v1'
+let deviceMessage=null
+function renderDeviceMessage(){ $('device-state').textContent=deviceMessage?msg(deviceMessage.key,{},deviceMessage.fallback):'' }
+function setDeviceMessage(key,fallback){deviceMessage={key,fallback};renderDeviceMessage()}
 function msg(key,values,fallback){return translate?translate(key,values):fallback}
 function renderFeedback(){const state=feedbackState;$('feedback').textContent=state?msg(state.key,{},state.fallback)+(state.unsaved?msg('feedback.unsaved',{},' XP could not be saved on this device.'):''):''}
 function setFeedback(key,fallback){feedbackState=key?{key,fallback,unsaved:false}:null;renderFeedback()}
@@ -107,7 +110,27 @@ $('review').onclick=()=>{const item=readReview(level.value)[0];if(item)draw(true
 $('review-next').onclick=()=>{const list=readReview(level.value);if(!reviewMode||!list.length)return;const index=list.findIndex(t=>same(t,current));draw(true,list[(index+1)%list.length])}
 $('save-review').onclick=()=>{if(!reviewMode&&current){recordMiss();$('question').focus({preventScroll:true})}}
 $('clear-review').onclick=()=>{if(!confirm(msg('review.confirm',{},'Clear missed-question review for this class on this browser? Your XP will stay.')))return;saveReview(level.value,[]);if(reviewMode)draw(true);else renderReview()}
-window.addEventListener('storage',e=>{if(e.key===null||e.key===reviewPrefix+level.value)renderReview()})
+$('reset-device').onclick=()=>{
+ if(!confirm(msg('device.confirm',{},'Reset XP, every class review and maths practice preferences on this browser? This cannot be undone.')))return
+ const keys=[xpKey,levelKey,uiLocaleKey,...allowedLevels.map(grade=>reviewPrefix+grade)]
+ try{
+  for(const key of keys)localStorage.removeItem(key)
+  if(keys.some(key=>localStorage.getItem(key)!==null))throw Error('Removal not verified')
+ }catch{
+  setDeviceMessage('device.failed','Could not verify removal of all saved practice data. Some records may remain. Use browser site-data settings to clear them before sharing this device.')
+  return
+ }
+ xp=0;memoryReview.clear();reviewStorage=true;localeStorage=true;level.value='jss1'
+ if(uiModule)applyUiLocale('en')
+ draw(true)
+ setDeviceMessage('device.done','Maths practice data cleared in this browser.')
+}
+window.addEventListener('storage',e=>{
+ if(e.key===null||e.key===xpKey){
+  try{const saved=Number(localStorage.getItem(xpKey));if(Number.isSafeInteger(saved)&&saved>=0){xp=saved;$('score').textContent=xp+' XP'}}catch{}
+ }
+ if(e.key===null||e.key===reviewPrefix+level.value)renderReview()
+})
 draw()
 // Progressive enhancement: a missing/mismatched locale asset can never block English practice.
 function applyUiLocale(preference){
@@ -117,7 +140,7 @@ function applyUiLocale(preference){
  for(const el of document.querySelectorAll('[data-i18n-label]'))el.setAttribute('aria-label',translate(el.dataset.i18nLabel))
  for(const el of document.querySelectorAll('[data-i18n-placeholder]'))el.setAttribute('placeholder',translate(el.dataset.i18nPlaceholder))
  $('language-panel').setAttribute('aria-label',translate('language'));$('language-state').textContent=localeStorage?'':translate('temporary')
- renderReview();renderFeedback()
+ renderReview();renderFeedback();renderDeviceMessage()
 }
 import('./locale-ui.mjs').then(module=>{
  uiModule=module;let preference='en';try{preference=localStorage.getItem(uiLocaleKey)||'en'}catch{localeStorage=false}

@@ -102,3 +102,5 @@
     else init(document);
   }
 })(typeof window !== "undefined" ? window : globalThis);
+
+// Release-gate checks are executed in the review branch CI.

@@ -1,20 +1,29 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {report} from '../maths-practice/locale-ui.mjs';
 const playwright=process.env.HIGHSCHOOL_PLAYWRIGHT;
 const binary=process.env.HIGHSCHOOL_CHROMIUM;
 if(!playwright||!binary)throw Error('Set HIGHSCHOOL_PLAYWRIGHT and HIGHSCHOOL_CHROMIUM');
 const {chromium}=await import(pathToFileURL(playwright).href);
 const browser=await chromium.launch({executablePath:binary,args:['--no-sandbox','--disable-dev-shm-usage']});
 const source=readFileSync(new URL('../maths-practice/index.html',import.meta.url),'utf8');
+const origin='http://highschool-test.local/maths-practice/';
+const localeAssets=new Map(['locale-ui.mjs','vendor/locales.mjs','vendor/locale-bundles.mjs'].map(path=>[origin+path,readFileSync(new URL('../maths-practice/'+path,import.meta.url),'utf8')]));
+function fixtureRoute(route,allowLocale=true){const url=route.request().url();if(url===origin)return route.fulfill({contentType:'text/html',body:source});if(allowLocale&&localeAssets.has(url))return route.fulfill({contentType:'text/javascript',body:localeAssets.get(url)});return route.abort();}
+const localeReady=page=>page.locator('#ui-language:not([disabled])').waitFor();
 const checks=[];
 function pass(label){checks.push(label);console.log('PASS',label)}
 try{
+ const pins={'locales.mjs':'bab9eadc5414b8dc8471ecca3cec03bcb3bb3b70','locale-bundles.mjs':'3f021fbfc808447a45e6266a74ed07ef513862fc'};
+ for(const [name,expected] of Object.entries(pins)){const bytes=readFileSync(new URL('../maths-practice/vendor/'+name,import.meta.url));assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),expected);}
+ assert.equal(report.ready,true);assert.deepEqual(report.supportedLocales,['en','fr','es']);pass('exact Registry SDK blob pins and complete bounded EN/FR/ES message audit');
  const page=await browser.newPage({viewport:{width:320,height:900},isMobile:true,hasTouch:true});
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.addInitScript(()=>{Math.random=()=>.3});
- await page.route('**/*',r=>r.request().url()==='http://highschool-test.local/maths-practice/'?r.fulfill({contentType:'text/html',body:source}):r.abort());
- await page.goto('http://highschool-test.local/maths-practice/');
+ await page.route('**/*',r=>fixtureRoute(r));
+ await page.goto(origin);await localeReady(page);
  for(const width of [320,360,390,768,1440]){
   await page.setViewportSize({width,height:900});
   const d=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
@@ -119,14 +128,40 @@ try{
  assert.equal(await page.getByRole('link',{name:/OneLink/}).getAttribute('href'),'https://domislink.com/');
  const blocked=await browser.newPage({viewport:{width:360,height:900},isMobile:true,hasTouch:true});
  await blocked.addInitScript(()=>{Math.random=()=>.3;Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}})});
- await blocked.route('**/*',r=>r.request().url()==='http://highschool-test.local/maths-practice/'?r.fulfill({contentType:'text/html',body:source}):r.abort());
- await blocked.goto('http://highschool-test.local/maths-practice/');
+ await blocked.route('**/*',r=>fixtureRoute(r));
+ await blocked.goto(origin);await localeReady(blocked);
  await blocked.locator('#answer').fill('24');await blocked.locator('#check').click();
  assert.match(await blocked.locator('#review-status').textContent(),/^1 question.*storage is unavailable/);
  await blocked.locator('#review').click();await blocked.locator('#answer').fill('23');await blocked.locator('#check').click();
  assert.match(await blocked.locator('#review-status').textContent(),/^0 questions/);
  pass('unavailable storage retains only in-memory review and lets student continue');
+ await blocked.locator('#ui-language').selectOption('fr');assert.match(await blocked.locator('#language-state').textContent(),/stockage du navigateur est indisponible/);
+ assert.equal(await blocked.locator('#question').getAttribute('lang'),'en');await blocked.reload();await localeReady(blocked);assert.equal(await blocked.locator('#ui-language').inputValue(),'en');
+ pass('blocked preference storage applies language for this page only, leaving practice available');
  await blocked.close();
+ // Switch languages with an unanswered input and a queued review; no question redraw or XP change.
+ await page.setViewportSize({width:320,height:900});await localeReady(page);
+ await page.locator('#level-toggle').selectOption('jss1');const question=await page.locator('#question').textContent();const lesson=await page.locator('#lesson').textContent();const working=await page.locator('#working').textContent();
+ await page.locator('#answer').fill('99');await page.locator('#check').click();
+ const xpBefore=await page.locator('#score').textContent();const stateBefore=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>k!=='mathPracticeUiLocale:v1').map(k=>[k,localStorage.getItem(k)])));
+ await page.locator('#ui-language').selectOption('fr');assert.equal(await page.locator('html').getAttribute('lang'),'fr');assert.equal(await page.locator('#check').textContent(),'Vérifier la réponse');assert.match(await page.locator('#feedback').textContent(),/Réessayez/);assert.match(await page.locator('[data-i18n=scope]').textContent(),/restent en anglais/);
+ for(const [id,text] of [['question',question],['lesson',lesson],['working',working]]){assert.equal(await page.locator('#'+id).textContent(),text);assert.equal(await page.locator('#'+id).getAttribute('lang'),'en');}
+ assert.equal(await page.locator('#answer').inputValue(),'99');assert.equal(await page.locator('#score').textContent(),xpBefore);
+ assert.deepEqual(await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>k!=='mathPracticeUiLocale:v1').map(k=>[k,localStorage.getItem(k)]))),stateBefore);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+ pass('French navigation and live feedback at 320px preserve question, answer, XP and exact review records');
+ await page.locator('#ui-language').selectOption('es');assert.equal(await page.locator('html').getAttribute('lang'),'es');assert.match(await page.locator('#review-title').textContent(),/Repasar/);assert.match(await page.locator('#feedback').textContent(),/Inténtelo de nuevo/);assert.match(await page.locator('[data-i18n=scope]').textContent(),/siguen en inglés/);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+ await page.reload();await localeReady(page);assert.equal(await page.locator('#ui-language').inputValue(),'es');assert.equal(await page.locator('#level-toggle').inputValue(),'jss1');assert.equal(await page.locator('#score').textContent(),xpBefore);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('mathPracticeUiLocale:v1')),'es');
+ let confirmText='';page.once('dialog',d=>{confirmText=d.message();return d.dismiss();});await page.locator('#clear-review').click();assert.match(confirmText,/¿Borrar/);
+ assert.deepEqual(await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>k!=='mathPracticeUiLocale:v1').map(k=>[k,localStorage.getItem(k)]))),stateBefore);
+ pass('Spanish preference persists, live revision and clear confirmation localized, existing XP and records unchanged');
+ await page.evaluate(()=>localStorage.setItem('mathPracticeUiLocale:v1','ar'));await page.reload();await localeReady(page);assert.equal(await page.locator('#ui-language').inputValue(),'en');assert.equal(await page.locator('html').getAttribute('lang'),'en');
+ pass('unsupported stored locale falls back to English without claiming translation');
+ const unavailable=await browser.newPage({viewport:{width:320,height:900}});await unavailable.addInitScript(()=>{Math.random=()=>.3});await unavailable.route('**/*',r=>fixtureRoute(r,false));await unavailable.goto(origin);
+ await unavailable.getByText('Language controls unavailable. English practice still works.').waitFor();assert.equal(await unavailable.locator('#ui-language').isDisabled(),true);await unavailable.locator('#answer').fill('23');await unavailable.locator('#check').click();assert.equal(await unavailable.locator('#score').textContent(),'10 XP');
+ await unavailable.close();pass('missing locale assets leave English practice, score and revision functionality intact');
  assert.deepEqual(errors,[]);
  pass('canonical OneLink navigation, no browser errors');
  console.log('Maths Practice browser acceptance:',checks.length+'/'+checks.length);

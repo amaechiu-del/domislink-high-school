@@ -9,5 +9,5 @@ module.exports = defineConfig({
     trace: "retain-on-failure",
     viewport: { width: 390, height: 844 }
   },
-  reporter: [["list"], ["html", { outputFolder: "test-results/browser-report", open: "never" }]]
+  reporter: [["list"], ["html", { outputFolder: "test-results/playwright-report", open: "never" }]]
 });

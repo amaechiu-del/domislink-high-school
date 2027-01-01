@@ -120,3 +120,5 @@
 // Role and Lite Mode gates use deterministic bottom-nav selectors.
 
 // Optional AI endpoint is isolated in preview tests.
+
+// Static preview backend blockers are reported separately from frontend errors.

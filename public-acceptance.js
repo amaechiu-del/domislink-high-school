@@ -124,3 +124,5 @@
 // Static preview backend blockers are reported separately from frontend errors.
 
 // Hosted preview gate is manual and requires an authorized HTTPS URL.
+
+// Local release-hardening manifest is validated in CI and Chromium.

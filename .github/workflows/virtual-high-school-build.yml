@@ -5,6 +5,7 @@ on:
     paths:
       - "index.html"
       - "app.js"
+      - "app.js.backup"
       - "style.css"
       - "manifest.json"
       - "icon.svg"
@@ -14,6 +15,7 @@ on:
     paths:
       - "index.html"
       - "app.js"
+      - "app.js.backup"
       - "style.css"
       - "manifest.json"
       - "icon.svg"
@@ -29,12 +31,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate HTML terminator
-        run: test "$(tail -n 1 index.html)" = "</html>"
+      - name: Validate HTML and runtime files
+        run: |
+          test "$(tail -n 1 index.html)" = "</html>"
+          test -f app.js
+          test -f service-worker.js
       - name: Validate manifest and local icon
         run: |
           test -f manifest.json
           test -f icon.svg
           grep -q '"/icon.svg"' manifest.json
+      - name: Block public payment credentials and scripts
+        run: |
+          ! grep -R -E 'pk_(live|test)_[A-Za-z0-9]+' -- app.js app.js.backup index.html
+          ! grep -q 'js.paystack.co' index.html
       - name: Validate service worker source
         run: test -f service-worker.js

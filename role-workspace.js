@@ -55,7 +55,7 @@
     if (!copy) return;
     root.querySelector("[data-workspace-title]").textContent = copy.title;
     root.querySelector("[data-workspace-summary]").textContent = copy.summary;
-    root.querySelector("[data-workspace-role]").textContent = "Role: " + copy.title;
+    root.querySelectorAll("[data-workspace-role]").forEach((node) => { node.textContent = "Role: " + copy.title; });
     root.querySelector("[data-workspace-status]").textContent = "Read-only preparation shell. DomisLink SSO is not enabled yet.";
   }
 

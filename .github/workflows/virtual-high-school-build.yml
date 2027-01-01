@@ -15,6 +15,9 @@ on:
       - "role-workspace.js"
       - "public-acceptance.js"
       - "public-asset-manifest.json"
+      - "content-catalog.js"
+      - "scripts/generate-content-catalog.mjs"
+      - "scripts/content-catalog-logic.cjs"
       - "scripts/**"
       - "tests/**"
       - "tests/browser/**"
@@ -53,6 +56,8 @@ jobs:
           node --check identity-contracts.js
           node --check role-workspace.js
           node --check public-acceptance.js
+          node --check content-catalog.js
+          node --check scripts/generate-content-catalog.mjs
           node --check tests/browser-smoke.js
           node --check scripts/validate-public-assets.mjs
       - name: Validate manifest and local icon
@@ -66,7 +71,9 @@ jobs:
           ! grep -q 'js.paystack.co' index.html
       - name: Validate service worker source
         run: test -f service-worker.js
-      - name: Run identity, workspace and asset tests
+      - name: Generate authoritative content catalog
+        run: npm run generate:catalog
+      - name: Run identity, workspace, asset and catalog tests
         run: node --test tests/*.test.js
       - name: Validate public asset manifest and privacy boundary
         run: npm run validate:public
@@ -87,6 +94,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Generate catalog for browser gate
+        run: npm run generate:catalog
       - name: Start local preview server
         run: |
           python3 -m http.server 4173 > /tmp/virtual-high-school-server.log 2>&1 &

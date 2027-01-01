@@ -1,4 +1,4 @@
-﻿// === AUTO‑LOAD SYLLABUSES & RENDER SUBJECTS ===
+// === AUTO‑LOAD SYLLABUSES & RENDER SUBJECTS ===
 (async function initSyllabus() {
     try {
         const res = await fetch('syllabuses.json');
@@ -67,7 +67,7 @@ function getTopicId(level, syllabus, subject, topic) {
     return `${sanitize(level)}_${sanitize(syllabus)}_${sanitize(subject)}_${sanitize(topic)}`;
 }
 // DomisLink High School Academy - Complete App
-const PAYSTACK_PUBLIC_KEY = "pk_live_b9ce8aa36118824d41d49c09824d49161a824a5b";
+const PAYSTACK_PUBLIC_KEY = "";
 const XP_PER_TOPIC = 100;
 const XP_PER_QUIZ_RIGHT = 20;
 const PRICE_PER_DAY = 300;

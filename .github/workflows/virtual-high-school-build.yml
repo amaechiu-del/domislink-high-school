@@ -46,6 +46,7 @@ jobs:
           node --check public-learning.js
           node --check identity-contracts.js
           node --check role-workspace.js
+          node --check tests/browser-smoke.js
       - name: Validate manifest and local icon
         run: |
           test -f manifest.json

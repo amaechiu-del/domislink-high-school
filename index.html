@@ -88,6 +88,10 @@
             </div>
             <label class="public-search-label" for="subject-search">🔎 Find a subject</label>
             <input id="subject-search" class="public-search" type="search" placeholder="Search subjects..." autocomplete="off" />
+            <section id="content-catalog-panel" aria-labelledby="content-catalog-title">
+                <h3 id="content-catalog-title">Available learning content</h3>
+                <div id="content-catalog" aria-live="polite"><p>Loading content availability…</p></div>
+            </section>
             <div id="subject-list"></div>
         </section>
 
@@ -200,5 +204,6 @@
     <script src="app.js"></script>
     <script src="public-learning.js"></script>
     <script src="public-acceptance.js"></script>
+    <script src="content-catalog.js"></script>
 </body>
 </html>

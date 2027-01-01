@@ -1,0 +1,25 @@
+name: Maths Practice browser checks
+on:
+  pull_request:
+    paths:
+      - 'maths-practice/**'
+      - 'tests/maths-practice-browser.mjs'
+      - '.github/workflows/maths-practice-checks.yml'
+permissions:
+  contents: read
+jobs:
+  practice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install isolated portable browser
+        run: npm install --prefix "$RUNNER_TEMP/highschool-browser" --no-audit --no-fund playwright-core@1.66.1 @sparticuz/chromium@143.0.4
+      - name: Exercise actual practice page
+        run: |
+          export HIGHSCHOOL_PLAYWRIGHT="$RUNNER_TEMP/highschool-browser/node_modules/playwright-core/index.mjs"
+          export HIGHSCHOOL_CHROMIUM="$(node -e "require(process.env.RUNNER_TEMP+'/highschool-browser/node_modules/@sparticuz/chromium').executablePath().then(console.log)")"
+          node tests/maths-practice-browser.mjs

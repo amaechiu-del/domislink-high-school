@@ -524,3 +524,33 @@ body {
 .public-search { width: 100%; max-width: 520px; padding: 12px; border: 1px solid #d4af37; border-radius: 10px; font: inherit; }
 .lite-mode * { animation: none !important; transition: none !important; }
 .lite-mode img, .lite-mode video, .lite-mode .production-footer { display: none !important; }
+
+/* Identity and workspace preparation */
+.role-entry-panel, .workspace-card {
+    background: var(--white);
+    color: var(--dark);
+    border-radius: var(--radius-card);
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+.role-entry-panel h3, .workspace-card h2 { color: var(--dark); margin-bottom: .5rem; }
+.role-entry-note, .private-services-note, .workspace-status { color: var(--gray); font-size: .95rem; }
+.role-entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+.role-entry-card { min-height: 88px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .25rem; text-align: left; padding: 1rem; border: 2px solid var(--primary-light); border-radius: 16px; background: #fffdf5; color: var(--dark); cursor: pointer; }
+.role-entry-card strong { font-size: 1.05rem; }
+.role-entry-card span { color: var(--gray); font-size: .86rem; }
+.role-entry-card:focus-visible, .role-entry-card:hover { border-color: var(--primary); outline: 3px solid rgba(212,175,55,.25); }
+.profile-shell { margin: 1.25rem 0; padding: 1rem; border-radius: 16px; background: #f8f9fc; }
+.profile-shell h3 { color: var(--dark); }
+.profile-shell dl { display: grid; gap: .6rem; margin: 0; }
+.profile-shell dl div { display: grid; grid-template-columns: 120px 1fr; gap: .75rem; border-bottom: 1px solid #e8e8ee; padding-bottom: .45rem; }
+.profile-shell dt { font-weight: 700; color: var(--gray); }
+.profile-shell dd { margin: 0; color: var(--dark); }
+#sso-entry:disabled { opacity: .65; cursor: not-allowed; }
+.workspace-eyebrow { color: var(--primary-dark); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; }
+@media (max-width: 520px) {
+    .role-entry-grid { grid-template-columns: 1fr; }
+    .profile-shell dl div { grid-template-columns: 1fr; gap: .15rem; }
+    .role-entry-card { min-height: 72px; }
+}

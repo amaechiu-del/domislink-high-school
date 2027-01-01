@@ -518,3 +518,9 @@ body {
     background: #fff;
     min-height: 70vh;
 }
+
+/* Public-learning enhancements */
+.public-search-label { display: block; margin: 12px 0 6px; font-weight: 700; }
+.public-search { width: 100%; max-width: 520px; padding: 12px; border: 1px solid #d4af37; border-radius: 10px; font: inherit; }
+.lite-mode * { animation: none !important; transition: none !important; }
+.lite-mode img, .lite-mode video, .lite-mode .production-footer { display: none !important; }

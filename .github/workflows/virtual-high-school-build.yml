@@ -11,6 +11,9 @@ on:
       - "manifest.json"
       - "icon.svg"
       - "service-worker.js"
+      - "identity-contracts.js"
+      - "role-workspace.js"
+      - "tests/**"
       - ".github/workflows/virtual-high-school-build.yml"
   pull_request:
     paths:
@@ -41,6 +44,8 @@ jobs:
           test -f service-worker.js
           node --check app.js
           node --check public-learning.js
+          node --check identity-contracts.js
+          node --check role-workspace.js
       - name: Validate manifest and local icon
         run: |
           test -f manifest.json
@@ -52,3 +57,8 @@ jobs:
           ! grep -q 'js.paystack.co' index.html
       - name: Validate service worker source
         run: test -f service-worker.js
+      - name: Run identity and workspace tests
+        run: node --test tests/*.test.js
+      - name: Block public private-service URLs
+        run: |
+          ! grep -R -Eiq "https?://[^\" ]*(central-pay|sso-admin|registry-admin|analytics-admin|backend|internal)" index.html identity-contracts.js role-workspace.js

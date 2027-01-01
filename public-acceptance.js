@@ -130,3 +130,5 @@
 // Public asset hardening checks are active in CI.
 
 // Asset scan excludes SVG namespace data URIs; browser checks network requests.
+
+// Content catalog coverage is part of the local release gate.

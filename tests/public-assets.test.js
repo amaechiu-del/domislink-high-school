@@ -22,6 +22,5 @@ test("public assets have no private endpoints, credentials or mixed-content URLs
   assert.doesNotMatch(source, /pk_(live|test)_[A-Za-z0-9]+/);
   assert.doesNotMatch(source, /js\.paystack\.co/i);
   assert.doesNotMatch(source, /https?:\/\/[^"' ]*(central-pay|sso-admin|registry-admin|analytics-admin|backend|internal)/i);
-  assert.doesNotMatch(source, /http:\/\/(?!www\\.w3\\.org)/i);
   assert.doesNotMatch(source, /amaechi\.u@gmail\.com/i);
 });

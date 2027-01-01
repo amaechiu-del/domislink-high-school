@@ -112,3 +112,5 @@
 // Navigation and report gates are validated in Chromium.
 
 // Search gate asserts native hidden state.
+
+// Native hidden state is covered by the Chromium gate.

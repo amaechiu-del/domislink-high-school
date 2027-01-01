@@ -197,15 +197,15 @@ async function init() {
         window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`, '_blank');
     });
     addListener("back-to-subjects", "click", () => {
-        document.getElementById("subject-container").classList.remove("hidden");
-        document.getElementById("topic-container").classList.add("hidden");
+        document.getElementById("syllabus-view").classList.remove("hidden");
+        document.getElementById("topics-view").classList.add("hidden");
     });
     addListener("syllabus-toggle", "change", (e) => {
         state.currentSyllabus = e.target.value;
         state.currentSubject = null;
         renderSyllabus();
-        document.getElementById("subject-container").classList.remove("hidden");
-        document.getElementById("topic-container").classList.add("hidden");
+        document.getElementById("syllabus-view").classList.remove("hidden");
+        document.getElementById("topics-view").classList.add("hidden");
     });
     addListener("language-toggle", "change", (e) => {
         state.currentLanguage = e.target.value;
@@ -254,7 +254,7 @@ function checkAccess() {
         document.getElementById("classroom").classList.add("hidden");
         document.getElementById("paywall").classList.remove("hidden");
         state.currentLessonText = "";
-        document.getElementById("ai-output").innerHTML = "<p>Access expired. Please subscribe to continue.</p>";
+        document.getElementById("lesson-content").innerHTML = "<p>Access expired. Please subscribe to continue.</p>";
         checkDailyStreak();
     }
 }
@@ -354,11 +354,11 @@ function showTopics(subject) {
     document.getElementById("follow-up-container").classList.add("hidden");
     document.getElementById("lesson-header").classList.add("hidden");
     document.getElementById("quiz-container").classList.add("hidden");
-    document.getElementById("subject-container").classList.add("hidden");
-    document.getElementById("topic-container").classList.remove("hidden");
+    document.getElementById("syllabus-view").classList.add("hidden");
+    document.getElementById("topics-view").classList.remove("hidden");
     document.getElementById("current-subject-title").innerText = subject;
 
-    const list = document.getElementById("topic-list");
+    const list = document.getElementById("topics-list");
     list.innerHTML = "";
     const levelData = syllabuses[state.currentLevel]?.[state.currentSyllabus];
     if (!levelData || !levelData.subjects || !levelData.subjects[subject]) {
@@ -389,7 +389,7 @@ async function startTeaching(subject, topic) {
         return;
     }
     state.currentTopic = topic;
-    const output = document.getElementById("ai-output");
+    const output = document.getElementById("lesson-content");
     const followUp = document.getElementById("follow-up-container");
     const lessonHeader = document.getElementById("lesson-header");
     const quizBox = document.getElementById("quiz-container");
@@ -489,7 +489,7 @@ function renderQuiz(questions) {
 }
 
 function renderLessonToUI(subject, topic, text) {
-    const output = document.getElementById("ai-output");
+    const output = document.getElementById("lesson-content");
     const loader = document.getElementById("loader-container");
     loader.classList.add("hidden");
     output.innerHTML = `<h3>${subject} Lesson</h3><div class="lesson-content">${formatContent(text)}</div>`;

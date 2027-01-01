@@ -1,6 +1,7 @@
 const { test, expect } = require("@playwright/test");
 
 test.beforeEach(async ({ page }) => {
+  await page.route("**/api/llm**", (route) => route.abort());
   await page.addInitScript(() => {
     localStorage.setItem("jss1_expiry", String(Date.now() + 60 * 60 * 1000));
   });

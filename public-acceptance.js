@@ -122,3 +122,5 @@
 // Optional AI endpoint is isolated in preview tests.
 
 // Static preview backend blockers are reported separately from frontend errors.
+
+// Hosted preview gate is manual and requires an authorized HTTPS URL.

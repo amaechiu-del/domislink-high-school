@@ -126,3 +126,5 @@
 // Hosted preview gate is manual and requires an authorized HTTPS URL.
 
 // Local release-hardening manifest is validated in CI and Chromium.
+
+// Public asset hardening checks are active in CI.

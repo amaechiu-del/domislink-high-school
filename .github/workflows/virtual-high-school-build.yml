@@ -5,6 +5,8 @@ on:
     paths:
       - "index.html"
       - "app.js"
+      - "public-learning.js"
+      - "public-learning.js"
       - "app.js.backup"
       - "style.css"
       - "manifest.json"

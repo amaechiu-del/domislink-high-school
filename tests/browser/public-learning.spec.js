@@ -32,6 +32,8 @@ test("public learning flow, roles, Lite Mode and release gates", async ({ page }
   await page.locator(".bottom-nav .nav-item[data-view=\"syllabus-view\"]").click();
   await expect(page.locator("#syllabus-view")).toBeVisible();
   await expect(page.locator("#subject-list button").first()).toBeVisible({ timeout: 10000 });
+  await expect(page.locator("#content-catalog")).toBeVisible();
+  await expect(page.locator(".content-card").first()).toBeVisible({ timeout: 10000 });
 
   const search = page.locator("#subject-search");
   await search.fill("zzzz-no-match");

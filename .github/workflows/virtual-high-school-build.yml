@@ -14,6 +14,8 @@ on:
       - "identity-contracts.js"
       - "role-workspace.js"
       - "public-acceptance.js"
+      - "public-asset-manifest.json"
+      - "scripts/**"
       - "tests/**"
       - "tests/browser/**"
       - "playwright.config.cjs"
@@ -52,6 +54,7 @@ jobs:
           node --check role-workspace.js
           node --check public-acceptance.js
           node --check tests/browser-smoke.js
+          node --check scripts/validate-public-assets.mjs
       - name: Validate manifest and local icon
         run: |
           test -f manifest.json
@@ -63,8 +66,10 @@ jobs:
           ! grep -q 'js.paystack.co' index.html
       - name: Validate service worker source
         run: test -f service-worker.js
-      - name: Run identity and workspace tests
+      - name: Run identity, workspace and asset tests
         run: node --test tests/*.test.js
+      - name: Validate public asset manifest and privacy boundary
+        run: npm run validate:public
       - name: Block public private-service URLs
         run: |
           ! grep -R -Eiq "https?://[^\" ]*(central-pay|sso-admin|registry-admin|analytics-admin|backend|internal)" index.html identity-contracts.js role-workspace.js

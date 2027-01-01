@@ -20,6 +20,14 @@ test("public learning flow, roles, Lite Mode and release gates", async ({ page }
   await page.goto("/index.html", { waitUntil: "networkidle" });
   await expect(page.locator("#home-view")).toBeVisible();
   await expect(page.locator("#sso-entry")).toBeDisabled();
+  const manifestResponse = await page.request.get("/public-asset-manifest.json");
+  expect(manifestResponse.ok()).toBeTruthy();
+  const publicManifest = await manifestResponse.json();
+  expect(publicManifest.assets.length).toBeGreaterThan(10);
+  for (const asset of publicManifest.assets) {
+    const response = await page.request.get(asset);
+    expect(response.status(), asset).toBe(200);
+  }
 
   await page.locator(".bottom-nav .nav-item[data-view=\"syllabus-view\"]").click();
   await expect(page.locator("#syllabus-view")).toBeVisible();

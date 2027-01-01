@@ -569,3 +569,12 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 
 /* Native hidden state must win over component display rules. */
 [hidden] { display: none !important; }
+
+/* Authoritative content catalog */
+#content-catalog-panel { margin: 1.25rem 0; }
+.content-card { background: #fff; color: var(--dark); border: 1px solid #e7e7ee; border-radius: 16px; padding: 1rem; margin: .75rem 0; box-shadow: 0 3px 10px rgba(0,0,0,.04); }
+.content-card h4 { margin: 0 0 .35rem; color: var(--dark); }
+.content-card p { margin: .3rem 0; color: var(--gray); font-size: .9rem; }
+.content-status { font-weight: 600; }
+.content-disabled { display: inline-block; color: var(--gray); padding: .65rem 0; }
+.catalog-empty { color: var(--gray); padding: 1rem 0; }

@@ -176,6 +176,9 @@ async function autoSyncSyllabus() {
 }
 
 async function init() {
+    document.querySelectorAll(".nav-item[data-view]").forEach((button) => {
+        button.addEventListener("click", () => switchView(button.getAttribute("data-view")));
+    });
     checkDailyStreak();
     await requestPersistence();
     await autoSyncSyllabus();

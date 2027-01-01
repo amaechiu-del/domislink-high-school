@@ -6,7 +6,6 @@ on:
       - "index.html"
       - "app.js"
       - "public-learning.js"
-      - "public-learning.js"
       - "app.js.backup"
       - "style.css"
       - "manifest.json"
@@ -17,6 +16,7 @@ on:
     paths:
       - "index.html"
       - "app.js"
+      - "public-learning.js"
       - "app.js.backup"
       - "style.css"
       - "manifest.json"
@@ -37,7 +37,10 @@ jobs:
         run: |
           test "$(tail -n 1 index.html)" = "</html>"
           test -f app.js
+          test -f public-learning.js
           test -f service-worker.js
+          node --check app.js
+          node --check public-learning.js
       - name: Validate manifest and local icon
         run: |
           test -f manifest.json

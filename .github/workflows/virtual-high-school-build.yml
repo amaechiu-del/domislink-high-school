@@ -1,0 +1,40 @@
+name: Virtual High School foundation build
+
+on:
+  push:
+    paths:
+      - "index.html"
+      - "app.js"
+      - "style.css"
+      - "manifest.json"
+      - "icon.svg"
+      - "service-worker.js"
+      - ".github/workflows/virtual-high-school-build.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "app.js"
+      - "style.css"
+      - "manifest.json"
+      - "icon.svg"
+      - "service-worker.js"
+      - ".github/workflows/virtual-high-school-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate HTML terminator
+        run: test "$(tail -n 1 index.html)" = "</html>"
+      - name: Validate manifest and local icon
+        run: |
+          test -f manifest.json
+          test -f icon.svg
+          grep -q '"/icon.svg"' manifest.json
+      - name: Validate service worker source
+        run: test -f service-worker.js
